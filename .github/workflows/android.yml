@@ -44,6 +44,18 @@ jobs:
         run: |
           cargo tauri android init --ci --skip-targets-install
           sed -i -E 's/(compileSdk|targetSdk) = 37/\1 = 36/' src-tauri/gen/android/app/build.gradle.kts
+          PKG_DIR="src-tauri/gen/android/app/src/main/java/com/breniak19/adbcontrol"
+          mkdir -p "$PKG_DIR"
+          cp src-tauri/android/AdbNativePlugin.kt "$PKG_DIR/AdbNativePlugin.kt"
+          MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'android.permission.POST_NOTIFICATIONS' "$MANIFEST"; then
+            sed -i 's|<application|  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />\n<application|' "$MANIFEST"
+          fi
+          if ! grep -q 'PairingReplyReceiver' "$MANIFEST"; then
+            sed -i 's|</application>|  <receiver android:name="com.breniak19.adbcontrol.PairingReplyReceiver" android:exported="false" />\n</application>|' "$MANIFEST"
+          fi
+          echo "--- AndroidManifest.xml ---"
+          cat "$MANIFEST"
 
       - name: Build release APK (ARM64)
         run: cargo tauri android build --apk --target aarch64 --ci

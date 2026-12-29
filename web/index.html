@@ -1288,6 +1288,80 @@
       to { opacity: 1; transform: translate(-50%, 0); }
     }
 
+    .native-tools {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tool-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tool-actions .btn {
+      margin-top: 0;
+    }
+
+    .discover-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .discover-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas: "kind addr" "kind name";
+      gap: 2px 10px;
+      align-items: center;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(16, 25, 34, 0.82);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .discover-item:active {
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .discover-kind {
+      grid-area: kind;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      white-space: nowrap;
+    }
+
+    .discover-addr {
+      grid-area: addr;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .discover-name {
+      grid-area: name;
+      font-size: 11px;
+      color: var(--muted-2);
+      word-break: break-all;
+    }
+
+    .icon-btn.accent {
+      color: var(--accent);
+      border-color: rgba(45, 212, 191, 0.3);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
     @media (min-width: 520px) {
       .app-shell {
         padding-top: 28px;
@@ -1409,6 +1483,27 @@
         </div>
 
         <div id="connect-status" class="status hidden" role="status" aria-live="polite"></div>
+
+        <div class="native-tools">
+          <div class="section-title">
+            <h2>Descubrimiento y notificación</h2>
+          </div>
+          <p class="hint">Busca dispositivos con depuración inalámbrica (servicios _adb-tls-pairing._tcp y _adb-tls-connect._tcp) y rellena la IP y el puerto detectados, incluido este teléfono si aparece anunciado.</p>
+          <div class="tool-actions">
+            <button type="button" id="btn-discover" class="btn btn-secondary connect-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              Buscar dispositivos
+            </button>
+            <button type="button" id="btn-notify-mode" class="btn btn-secondary connect-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+              <span id="btn-notify-label">Activar modo notificación de emparejamiento</span>
+            </button>
+            <button type="button" id="btn-tcpip" class="btn btn-secondary connect-btn hidden">Activar TCP/IP 5555</button>
+          </div>
+          <div id="discover-status" class="status hidden" role="status" aria-live="polite"></div>
+          <div id="discover-list" class="discover-list"></div>
+          <p id="notify-status" class="hint hidden"></p>
+        </div>
       </div>
 
       <section class="recent-section">
@@ -1440,6 +1535,9 @@
             </div>
           </div>
           <div class="topbar-actions">
+            <button type="button" id="btn-tcpip-apps" class="icon-btn accent" aria-label="Activar TCP/IP 5555" title="Activar TCP/IP 5555">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>
+            </button>
             <button type="button" id="btn-log" class="icon-btn" aria-label="Ver registro de comandos" title="Registro">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
               <span id="log-count" class="log-count hidden">0</span>
@@ -1564,6 +1662,10 @@
       var actionBusy = false;
       var toastTimer = null;
       var confirmResolver = null;
+      var discovering = false;
+      var notifyActive = false;
+      var notifyBusy = false;
+      var tcpipBusy = false;
 
       /* ---------- Connect screen ---------- */
 
@@ -1618,11 +1720,203 @@
           var safeMode = mode === 'wireless' ? 'wireless' : 'tcp';
           addRecent(host, port, safeMode);
           currentDevice = { host: host, port: port, mode: safeMode };
+          $('btn-tcpip').classList.remove('hidden');
           enterAppsView();
         }).catch(function (err) {
           setConnecting(false);
           showConnectStatus(normalizeError(err), 'error');
         });
+      }
+
+      function updateNotifyUi() {
+        var label = $('btn-notify-label');
+        if (label) {
+          label.textContent = notifyActive
+            ? 'Desactivar modo notificación'
+            : 'Activar modo notificación de emparejamiento';
+        }
+        var st = $('notify-status');
+        if (notifyActive) {
+          st.classList.remove('hidden');
+          st.textContent = 'Modo notificación activo: abre Ajustes › Depuración inalámbrica › Emparejar dispositivo con código, toca la notificación y escribe el código de 6 dígitos.';
+        } else {
+          st.classList.add('hidden');
+          st.textContent = '';
+        }
+      }
+
+      function fillServiceFields(host, port, kind) {
+        if (!host || !port) return;
+        if (kind === 'pair') {
+          $('pair-host').value = host;
+          $('pair-port').value = String(port);
+          switchMode('pair');
+        } else {
+          $('wl-host').value = host;
+          $('wl-port').value = String(port);
+          $('tcp-host').value = host;
+          switchMode('wireless');
+        }
+      }
+
+      function renderDiscoveries(res) {
+        var st = $('discover-status');
+        var list = $('discover-list');
+        var pairing = res && Array.isArray(res.pairing) ? res.pairing : [];
+        var connect = res && Array.isArray(res.connect) ? res.connect : [];
+        var total = pairing.length + connect.length;
+        list.innerHTML = '';
+        if (!total) {
+          st.className = 'status error';
+          st.textContent = 'No se encontraron dispositivos con depuración inalámbrica. Verifica que la depuración inalámbrica (y el emparejamiento con código si vas a emparejar) estén abiertos en Ajustes, y vuelve a intentarlo.';
+          return;
+        }
+        var html = '';
+        var i;
+        for (i = 0; i < pairing.length; i++) {
+          var p = pairing[i];
+          if (!p || !p.host || !p.port) continue;
+          html += '<button type="button" class="discover-item" data-kind="pair" data-host="' + esc(p.host) + '" data-port="' + esc(p.port) + '">' +
+            '<span class="discover-kind">Emparejar</span>' +
+            '<span class="discover-addr">' + esc(p.host) + ':' + esc(p.port) + '</span>' +
+            '<span class="discover-name">' + esc(p.name || p.type || '') + '</span>' +
+            '</button>';
+        }
+        for (i = 0; i < connect.length; i++) {
+          var c = connect[i];
+          if (!c || !c.host || !c.port) continue;
+          html += '<button type="button" class="discover-item" data-kind="connect" data-host="' + esc(c.host) + '" data-port="' + esc(c.port) + '">' +
+            '<span class="discover-kind">Inalámbrico</span>' +
+            '<span class="discover-addr">' + esc(c.host) + ':' + esc(c.port) + '</span>' +
+            '<span class="discover-name">' + esc(c.name || c.type || '') + '</span>' +
+            '</button>';
+        }
+        list.innerHTML = html;
+        st.className = 'status success';
+        st.textContent = 'Se encontraron ' + total + ' servicio(s). Se rellenaron la IP y el puerto detectados; toca un servicio para usarlo.';
+        if (pairing.length && pairing[0] && pairing[0].host && pairing[0].port) {
+          $('pair-host').value = pairing[0].host;
+          $('pair-port').value = String(pairing[0].port);
+        }
+        if (connect.length && connect[0] && connect[0].host && connect[0].port) {
+          $('wl-host').value = connect[0].host;
+          $('wl-port').value = String(connect[0].port);
+          $('tcp-host').value = connect[0].host;
+        }
+        if (pairing.length) {
+          switchMode('pair');
+          if (pairing[0] && pairing[0].host) {
+            st.className = 'status success';
+            st.textContent = 'Se encontraron ' + total + ' servicio(s). Servicio de emparejamiento rellenado en ' + pairing[0].host + ':' + pairing[0].port + '; toca uno de la lista para cambiar.';
+          }
+        } else if (connect.length) {
+          switchMode('wireless');
+        }
+      }
+
+      function runTcpip() {
+        if (tcpipBusy) return;
+        var host = currentDevice && currentDevice.host ? currentDevice.host : '';
+        tcpipBusy = true;
+        var buttons = [$('btn-tcpip'), $('btn-tcpip-apps')];
+        for (var i = 0; i < buttons.length; i++) {
+          if (buttons[i]) buttons[i].disabled = true;
+        }
+        invoke('adb_tcpip', { port: 5555 }).then(function (msg) {
+          var text = msg || 'TCP/IP 5555 activado.';
+          tcpipBusy = false;
+          showConnectScreen();
+          if (host) {
+            $('tcp-host').value = host;
+            $('tcp-port').value = '5555';
+          }
+          switchMode('tcp');
+          showConnectStatus(text + (host ? ' Conecta ahora por TCP/IP a ' + host + ':5555.' : ''), 'success');
+          toast(text, 'ok');
+        }).catch(function (err) {
+          tcpipBusy = false;
+          var text = normalizeError(err);
+          if ($('apps-view').classList.contains('hidden')) {
+            showConnectStatus(text, 'error');
+          } else {
+            showAppsStatus(text, 'error');
+          }
+          toast(text, 'err');
+        }).finally(function () {
+          for (var j = 0; j < buttons.length; j++) {
+            if (buttons[j]) buttons[j].disabled = false;
+          }
+        });
+      }
+
+      function showConnectScreen() {
+        closeLog();
+        closeConfirm(false);
+        $('apps-view').classList.add('hidden');
+        $('connect-view').classList.remove('hidden');
+        $('btn-tcpip').classList.add('hidden');
+        window.scrollTo(0, 0);
+      }
+
+      function handleNativeEvent(ev) {
+        var stage = ev && ev.stage ? String(ev.stage) : '';
+        var msg = ev && ev.message ? String(ev.message) : '';
+        var connected = !!(ev && ev.connected);
+        if (stage === 'pairing') {
+          if (!$('connect-view').classList.contains('hidden')) showConnectStatus(msg, 'loading');
+          return;
+        }
+        if (stage === 'error') {
+          if (!$('connect-view').classList.contains('hidden')) showConnectStatus(msg, 'error');
+          toast(msg, 'err');
+          return;
+        }
+        if (stage === 'stopped') {
+          notifyActive = false;
+          updateNotifyUi();
+          if (msg) showConnectStatus(msg, 'info');
+          return;
+        }
+        if (stage === 'tcpip') {
+          var host = ev && ev.host ? String(ev.host) : (currentDevice && currentDevice.host ? currentDevice.host : '');
+          var text = msg || 'TCP/IP 5555 activado.';
+          currentDevice = null;
+          packages = [];
+          showConnectScreen();
+          if (host) {
+            $('tcp-host').value = host;
+            $('tcp-port').value = '5555';
+          }
+          switchMode('tcp');
+          showConnectStatus(text + (host ? ' Conecta ahora por TCP/IP a ' + host + ':5555.' : ''), 'success');
+          toast(text, 'ok');
+          return;
+        }
+        if (stage === 'paired') {
+          if (connected && ev.host && ev.port) {
+            addRecent(String(ev.host), Number(ev.port), 'wireless');
+            currentDevice = { host: String(ev.host), port: Number(ev.port), mode: 'wireless' };
+            $('wl-host').value = String(ev.host);
+            $('wl-port').value = String(ev.port);
+            toast(msg || ('Emparejado y conectado a ' + ev.host + ':' + ev.port), 'ok');
+            enterAppsView();
+          } else {
+            showConnectScreen();
+            if (ev && ev.guid) {
+              switchMode('wireless');
+            }
+            showConnectStatus(msg, 'error');
+            toast(msg, 'err');
+          }
+        }
+      }
+
+      function listenNativeEvents() {
+        var t = window.__TAURI__;
+        if (!t || !t.event || typeof t.event.listen !== 'function') return;
+        t.event.listen('adb-native', function (e) {
+          handleNativeEvent(e && e.payload ? e.payload : {});
+        }).catch(function () {});
       }
 
       function loadRecents() {
@@ -2067,8 +2361,23 @@
         }
         setConnecting(true);
         showConnectStatus('Emparejando con ' + host + ':' + port + '…', 'loading');
-        invoke('adb_pair', { host: host, port: port, code: code }).then(function () {
-          showConnectStatus('Emparejamiento completado. Ahora conecta desde Inalámbrico.', 'success');
+        invoke('adb_pair', { host: host, port: port, code: code }).then(function (res) {
+          if (res && res.connected && res.host && res.port) {
+            addRecent(String(res.host), Number(res.port), 'wireless');
+            currentDevice = { host: String(res.host), port: Number(res.port), mode: 'wireless' };
+            $('wl-host').value = String(res.host);
+            $('wl-port').value = String(res.port);
+            toast(res.message || ('Emparejado y conectado a ' + res.host + ':' + res.port), 'ok');
+            $('btn-tcpip').classList.remove('hidden');
+            enterAppsView();
+          } else {
+            if (res && res.host && res.port) {
+              $('wl-host').value = String(res.host);
+              $('wl-port').value = String(res.port);
+              switchMode('wireless');
+            }
+            showConnectStatus((res && res.message) || 'Emparejamiento completado. Ahora conecta desde Inalámbrico.', res && res.connected ? 'success' : 'info');
+          }
         }).catch(function (err) {
           showConnectStatus(normalizeError(err), 'error');
         }).finally(function () {
@@ -2084,6 +2393,66 @@
         ev.preventDefault();
         connectTo($('wl-host').value, $('wl-port').value, 'wireless');
       });
+
+      $('btn-discover').addEventListener('click', function () {
+        if (discovering) return;
+        discovering = true;
+        var btn = $('btn-discover');
+        btn.disabled = true;
+        var st = $('discover-status');
+        st.className = 'status loading';
+        st.innerHTML = '<span class="spinner"></span><span>Buscando dispositivos con depuración inalámbrica…</span>';
+        $('discover-list').innerHTML = '';
+        invoke('adb_discover', {}).then(function (res) {
+          renderDiscoveries(res || {});
+        }).catch(function (err) {
+          st.className = 'status error';
+          st.textContent = normalizeError(err);
+        }).finally(function () {
+          discovering = false;
+          btn.disabled = false;
+        });
+      });
+
+      $('discover-list').addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.discover-item') : null;
+        if (!btn) return;
+        var host = btn.getAttribute('data-host');
+        var port = parseInt(btn.getAttribute('data-port'), 10);
+        var kind = btn.getAttribute('data-kind');
+        if (!host || !port) return;
+        fillServiceFields(host, port, kind);
+        showConnectStatus((kind === 'pair' ? 'Emparejamiento' : 'Conexión inalámbrica') + ' seleccionado: ' + host + ':' + port + '.', 'info');
+      });
+
+      $('btn-notify-mode').addEventListener('click', function () {
+        if (notifyBusy) return;
+        notifyBusy = true;
+        var btn = $('btn-notify-mode');
+        btn.disabled = true;
+        var wasActive = notifyActive;
+        var action = wasActive
+          ? invoke('adb_stop_notification', {})
+          : invoke('adb_start_notification', {});
+        action.then(function (res) {
+          if (wasActive) {
+            notifyActive = false;
+            showConnectStatus('Modo notificación desactivado.', 'info');
+          } else {
+            notifyActive = !!(res && res.active);
+            if (res && res.message) showConnectStatus(res.message, 'success');
+          }
+          updateNotifyUi();
+        }).catch(function (err) {
+          showConnectStatus(normalizeError(err), 'error');
+        }).finally(function () {
+          notifyBusy = false;
+          btn.disabled = false;
+        });
+      });
+
+      $('btn-tcpip').addEventListener('click', runTcpip);
+      $('btn-tcpip-apps').addEventListener('click', runTcpip);
 
       $('recents-list').addEventListener('click', function (ev) {
         var del = ev.target.closest ? ev.target.closest('.recent-del') : null;
@@ -2157,12 +2526,8 @@
         currentDevice = null;
         packages = [];
         actionBusy = false;
-        closeLog();
-        closeConfirm(false);
-        $('apps-view').classList.add('hidden');
-        $('connect-view').classList.remove('hidden');
+        showConnectScreen();
         showConnectStatus('', 'info');
-        window.scrollTo(0, 0);
       });
 
       $('btn-log').addEventListener('click', openLog);
@@ -2192,6 +2557,14 @@
       renderRecents();
       renderLogs();
       resetFilterTabs();
+      updateNotifyUi();
+      listenNativeEvents();
+      invoke('adb_get_state', {}).then(function (st) {
+        if (st && st.notification_active) {
+          notifyActive = true;
+          updateNotifyUi();
+        }
+      }).catch(function () {});
     })();
   </script>
 </body>
