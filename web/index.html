@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b10">
+  <title>ADB Control</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --bg-2: #0b1219;
+      --panel: #101922;
+      --panel-2: #16222f;
+      --panel-3: #1b2a3a;
+      --line: #223142;
+      --line-strong: #32475d;
+      --text: #e8f1f8;
+      --muted: #8ba1b5;
+      --muted-2: #6f879c;
+      --accent: #2dd4bf;
+      --accent-2: #14b8a6;
+      --accent-ink: #042f2e;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --danger-2: #ef4444;
+      --blue: #60a5fa;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 480px at 50% -8%, rgba(45, 212, 191, 0.16), transparent 65%),
+        radial-gradient(700px 420px at 100% 25%, rgba(96, 165, 250, 0.08), transparent 70%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    input {
+      outline: none;
+    }
+
+    svg {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding:
+        max(18px, env(safe-area-inset-top))
+        16px
+        max(28px, env(safe-area-inset-bottom));
+    }
+
+    .screen {
+      animation: screen-in 180ms ease-out;
+    }
+
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Brand / connect screen ---------- */
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.2), rgba(20, 184, 166, 0.06));
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 6px 2px 20px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 750;
+    }
+
+    .hero p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(22, 34, 47, 0.9), rgba(16, 25, 34, 0.94));
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .connect-card {
+      padding: 14px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: rgba(4, 9, 14, 0.6);
+      border: 1px solid rgba(50, 71, 93, 0.55);
+      border-radius: 13px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      min-height: 38px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .seg-btn.active {
+      color: #071414;
+      background: linear-gradient(180deg, #5eead4, #2dd4bf);
+      box-shadow: 0 4px 14px rgba(45, 212, 191, 0.24);
+    }
+
+    .mode-panel {
+      padding: 2px 2px 4px;
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .panel-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .field {
+      display: block;
+      margin-bottom: 11px;
+    }
+
+    .field > span {
+      display: block;
+      margin: 0 0 6px 2px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .input {
+      width: 100%;
+      height: 46px;
+      padding: 0 13px;
+      color: var(--text);
+      background: rgba(5, 11, 17, 0.72);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      font-size: 16px;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+
+    .input::placeholder {
+      color: var(--muted-2);
+      opacity: 0.8;
+    }
+
+    .input:focus {
+      border-color: rgba(45, 212, 191, 0.75);
+      background: rgba(5, 11, 17, 0.9);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.13);
+    }
+
+    .input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .input[type="number"]::-webkit-inner-spin-button,
+    .input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 116px;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 100ms ease, filter 140ms ease, background 140ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn-primary {
+      color: var(--accent-ink);
+      background: linear-gradient(180deg, #5eead4, #2dd4bf);
+      box-shadow: 0 8px 22px rgba(45, 212, 191, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      margin-top: 9px;
+      color: var(--text);
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(45, 212, 191, 0.13);
+    }
+
+    .btn-secondary svg {
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: linear-gradient(180deg, #f87171, #ef4444);
+    }
+
+    .btn-ghost {
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .hint {
+      margin: 10px 2px 0;
+      color: var(--muted-2);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status {
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .status.error {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.34);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .status.success {
+      color: #bbf7d0;
+      border-color: rgba(52, 211, 153, 0.32);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .status.loading {
+      color: #ccfbf1;
+      border-color: rgba(45, 212, 191, 0.3);
+      background: rgba(45, 212, 191, 0.07);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      animation: spin 700ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .recent-section {
+      margin-top: 22px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 3px 10px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .link-btn {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 5px 4px;
+    }
+
+    .recents {
+      display: grid;
+      gap: 8px;
+    }
+
+    .recents-empty {
+      padding: 15px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      color: var(--muted-2);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      background: rgba(16, 25, 34, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .recent-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      text-align: left;
+    }
+
+    .recent-main:active {
+      background: rgba(45, 212, 191, 0.07);
+    }
+
+    .recent-glyph {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--blue);
+      background: rgba(96, 165, 250, 0.1);
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .recent-glyph svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .recent-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .recent-text strong {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-text small {
+      color: var(--muted-2);
+      font-size: 11.5px;
+    }
+
+    .recent-go {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .recent-del {
+      width: 44px;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      color: var(--muted-2);
+      border-left: 1px solid var(--line);
+    }
+
+    .recent-del:active {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .recent-del svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ---------- Apps view ---------- */
+
+    .apps-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: 0 -16px;
+      padding: max(12px, env(safe-area-inset-top)) 16px 9px;
+      background: rgba(7, 11, 16, 0.9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(34, 49, 66, 0.85);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-brand .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+      border-radius: 11px;
+    }
+
+    .topbar-brand .brand-mark svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .topbar-title {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .topbar-title strong {
+      font-size: 15px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ok);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .device-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      border-radius: 11px;
+      background: rgba(22, 34, 47, 0.8);
+      border: 1px solid var(--line);
+      transition: color 140ms ease, background 140ms ease;
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .icon-btn:active {
+      background: var(--panel-3);
+      color: var(--text);
+    }
+
+    .icon-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.26);
+      background: rgba(248, 113, 113, 0.07);
+    }
+
+    .icon-btn.danger:active {
+      background: rgba(248, 113, 113, 0.16);
+    }
+
+    .log-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #042f2e;
+      background: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      border: 2px solid var(--bg);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-wrap > svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      transform: translateY(-50%);
+      color: var(--muted-2);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 37px;
+      color: var(--text);
+      background: rgba(16, 25, 34, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted-2);
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .refresh-btn {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.26);
+      border-radius: 12px;
+    }
+
+    .refresh-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .refresh-btn.is-loading svg {
+      animation: spin 750ms linear infinite;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      color: var(--muted);
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .tab .count {
+      min-width: 20px;
+      padding: 1px 5px;
+      border-radius: 8px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tab.active {
+      color: var(--text);
+      background: rgba(45, 212, 191, 0.11);
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    .tab.active .count {
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.13);
+    }
+
+    .inline-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 12px 0 2px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      word-break: break-word;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .inline-status.error {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.34);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .inline-status.loading {
+      color: #ccfbf1;
+      border-color: rgba(45, 212, 191, 0.3);
+      background: rgba(45, 212, 191, 0.07);
+    }
+
+    .apps-list {
+      display: grid;
+      gap: 10px;
+      padding-top: 12px;
+    }
+
+    .app-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 132px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(22, 34, 47, 0.86), rgba(16, 25, 34, 0.92));
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    }
+
+    .app-card.is-disabled {
+      border-color: rgba(251, 191, 36, 0.22);
+    }
+
+    .app-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .app-glyph {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.18);
+    }
+
+    .app-glyph svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .app-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-name {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 650;
+      line-height: 1.35;
+      word-break: break-all;
+      color: #f1f7fb;
+    }
+
+    .app-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 7px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+
+    .badge-system {
+      color: #bfdbfe;
+      background: rgba(96, 165, 250, 0.11);
+      border-color: rgba(96, 165, 250, 0.24);
+    }
+
+    .badge-user {
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.24);
+    }
+
+    .badge-disabled {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.11);
+      border-color: rgba(251, 191, 36, 0.26);
+    }
+
+    .app-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .act {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: background 130ms ease, transform 100ms ease;
+      white-space: nowrap;
+    }
+
+    .act:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .act svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+    }
+
+    .act-enable {
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.09);
+      border-color: rgba(52, 211, 153, 0.22);
+    }
+
+    .act-disable {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.22);
+    }
+
+    .act-uninstall {
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.08);
+      border-color: rgba(248, 113, 113, 0.24);
+    }
+
+    .act-reinstall {
+      color: #bfdbfe;
+      background: rgba(96, 165, 250, 0.09);
+      border-color: rgba(96, 165, 250, 0.24);
+    }
+
+    .empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 36px 18px;
+      margin-top: 12px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13.5px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+    }
+
+    .empty p {
+      margin: 0;
+    }
+
+    .empty-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .empty-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .skeleton-card {
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(16, 25, 34, 0.8);
+      border: 1px solid var(--line);
+    }
+
+    .skeleton-line, .skeleton-btn {
+      background: linear-gradient(90deg, rgba(255,255,255,0.045) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.045) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+      border-radius: 7px;
+    }
+
+    .skeleton-line {
+      height: 11px;
+      margin-bottom: 9px;
+    }
+
+    .skeleton-line.w60 { width: 62%; }
+    .skeleton-line.w35 { width: 34%; height: 9px; margin-bottom: 14px; }
+
+    .skeleton-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .skeleton-btn {
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* ---------- Log sheet ---------- */
+
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(0, 0, 0, 0.62);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+    }
+
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      width: 100%;
+      max-width: 600px;
+      max-height: 76vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0d161f;
+      border: 1px solid var(--line-strong);
+      border-bottom: 0;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.45);
+      padding-bottom: env(safe-area-inset-bottom);
+      animation: sheet-up 200ms ease-out;
+    }
+
+    @keyframes sheet-up {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      margin: 9px auto 5px;
+      border-radius: 2px;
+      background: var(--line-strong);
+      flex: 0 0 auto;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 16px 11px;
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 750;
+    }
+
+    .sheet-head-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sheet-action {
+      padding: 7px 10px;
+      border-radius: 9px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid var(--line);
+    }
+
+    .log-list {
+      overflow-y: auto;
+      padding: 12px 14px 18px;
+      display: grid;
+      gap: 9px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .log-empty {
+      padding: 26px 10px;
+      color: var(--muted-2);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .log-entry {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: rgba(5, 11, 17, 0.66);
+      border: 1px solid var(--line);
+    }
+
+    .log-entry.err {
+      border-color: rgba(248, 113, 113, 0.26);
+    }
+
+    .log-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-time {
+      color: var(--muted-2);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .log-status {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .log-entry.ok .log-status {
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .log-entry.err .log-status {
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.13);
+    }
+
+    .log-cmd {
+      display: block;
+      color: #99f6e4;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .log-res {
+      margin: 6px 0 0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    /* ---------- Confirm modal ---------- */
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(0, 0, 0, 0.68);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      border-radius: 20px;
+      background: #101a24;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      animation: modal-in 160ms ease-out;
+    }
+
+    @keyframes modal-in {
+      from { transform: scale(0.96); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 13px;
+      border-radius: 13px;
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+    }
+
+    .modal-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 750;
+    }
+
+    .modal p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .modal p strong {
+      color: #fecaca;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .modal-actions .btn {
+      min-height: 43px;
+    }
+
+    /* ---------- Toast ---------- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px));
+      z-index: 60;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 11px 15px;
+      border-radius: 12px;
+      color: var(--text);
+      background: #16222f;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      animation: toast-in 160ms ease-out;
+    }
+
+    .toast.ok {
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #bbf7d0;
+    }
+
+    .toast.err {
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fecaca;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        padding-top: 28px;
+      }
+
+      .connect-card {
+        padding: 18px;
+      }
+
+      .app-actions {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ============ CONNECT VIEW ============ -->
+    <section id="connect-view" class="screen">
+      <header class="hero">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect>
+            <path d="M10 5.8h4"></path>
+            <path d="M9.5 18.4h5"></path>
+            <path d="M9.2 10.2l1.7 1.6-1.7 1.6"></path>
+            <path d="M12.8 13.4h2.2"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>ADB Control</h1>
+          <p>Administra apps por ADB inalámbrico, sin root.</p>
+        </div>
+      </header>
+
+      <div class="card connect-card">
+        <div class="segmented" role="tablist" aria-label="Modo de conexión">
+          <button type="button" class="seg-btn active" data-mode="tcp" role="tab" aria-selected="true">TCP/IP</button>
+          <button type="button" class="seg-btn" data-mode="pair" role="tab" aria-selected="false">Emparejar</button>
+          <button type="button" class="seg-btn" data-mode="wireless" role="tab" aria-selected="false">Inalámbrico</button>
+        </div>
+
+        <!-- TCP/IP -->
+        <div id="panel-tcp" class="mode-panel">
+          <h2 class="panel-title">Depuración TCP/IP rápida</h2>
+          <p class="panel-desc">Ingresa la IP del dispositivo y el puerto ADB. Por defecto se usa el puerto 5555.</p>
+          <form id="form-tcp" novalidate>
+            <label class="field">
+              <span>IP o host</span>
+              <input id="tcp-host" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.50">
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>Puerto</span>
+                <input id="tcp-port" class="input" type="number" inputmode="numeric" min="1" max="65535" value="5555" placeholder="5555">
+              </label>
+              <label class="field">
+                <span>&nbsp;</span>
+                <button type="submit" class="btn btn-primary connect-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+                  Conectar
+                </button>
+              </label>
+            </div>
+          </form>
+          <button type="button" id="btn-self" class="btn btn-secondary connect-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path></svg>
+            Este dispositivo (127.0.0.1:5555)
+          </button>
+          <p class="hint">Activa antes la depuración TCP/IP en el dispositivo (por ejemplo: <code>adb tcpip 5555</code>). En el propio teléfono usa el botón de arriba.</p>
+        </div>
+
+        <!-- Pairing -->
+        <div id="panel-pair" class="mode-panel hidden">
+          <h2 class="panel-title">Emparejamiento Android 11+</h2>
+          <p class="panel-desc">Usa el código de 6 dígitos de Ajustes › Depuración inalámbrica › Emparejar dispositivo con código.</p>
+          <form id="form-pair" novalidate>
+            <label class="field">
+              <span>IP del dispositivo</span>
+              <input id="pair-host" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.50">
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>Puerto de emparejamiento</span>
+                <input id="pair-port" class="input" type="number" inputmode="numeric" min="1" max="65535" placeholder="37000">
+              </label>
+              <label class="field">
+                <span>Código de 6 dígitos</span>
+                <input id="pair-code" class="input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary connect-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"></path></svg>
+              Emparejar
+            </button>
+          </form>
+          <p class="hint">El emparejamiento autoriza la conexión TLS con Android 11+. Después podrás conectar desde la pestaña Inalámbrico.</p>
+        </div>
+
+        <!-- Wireless debugging -->
+        <div id="panel-wireless" class="mode-panel hidden">
+          <h2 class="panel-title">Depuración inalámbrica</h2>
+          <p class="panel-desc">Conéctate con la IP y el puerto de conexión que muestra la pantalla de Depuración inalámbrica.</p>
+          <form id="form-wireless" novalidate>
+            <label class="field">
+              <span>IP del dispositivo</span>
+              <input id="wl-host" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.50">
+            </label>
+            <label class="field">
+              <span>Puerto de conexión</span>
+              <input id="wl-port" class="input" type="number" inputmode="numeric" min="1" max="65535" placeholder="Ej. 41235">
+            </label>
+            <button type="submit" class="btn btn-primary connect-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"></path><path d="M8.5 16a5 5 0 0 1 7 0"></path><circle cx="12" cy="19.5" r="1"></circle><path d="M2 9a14 14 0 0 1 20 0"></path></svg>
+              Conectar
+            </button>
+          </form>
+          <p class="hint">En Android 11+ este puerto cambia cada vez que activas la depuración inalámbrica. Empareja primero si el dispositivo lo solicita.</p>
+        </div>
+
+        <div id="connect-status" class="status hidden" role="status" aria-live="polite"></div>
+      </div>
+
+      <section class="recent-section">
+        <div class="section-title">
+          <h2>Dispositivos recientes</h2>
+          <button type="button" id="clear-recents" class="link-btn hidden">Limpiar</button>
+        </div>
+        <div id="recents-list" class="recents"></div>
+      </section>
+    </section>
+
+    <!-- ============ APPS VIEW ============ -->
+    <section id="apps-view" class="screen hidden">
+      <div class="apps-header">
+        <div class="topbar">
+          <div class="topbar-brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect>
+                <path d="M10 5.8h4"></path>
+                <path d="M9.5 18.4h5"></path>
+                <path d="M9.2 10.2l1.7 1.6-1.7 1.6"></path>
+                <path d="M12.8 13.4h2.2"></path>
+              </svg>
+            </div>
+            <div class="topbar-title">
+              <strong>ADB Control</strong>
+              <span id="device-pill" class="device-pill"></span>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" id="btn-log" class="icon-btn" aria-label="Ver registro de comandos" title="Registro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              <span id="log-count" class="log-count hidden">0</span>
+            </button>
+            <button type="button" id="btn-disconnect" class="icon-btn danger" aria-label="Desconectar" title="Desconectar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="search-input" class="search-input" type="search" placeholder="Buscar aplicación…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button type="button" id="search-clear" class="search-clear hidden" aria-label="Borrar búsqueda">×</button>
+          </div>
+          <button type="button" id="btn-refresh" class="refresh-btn" aria-label="Actualizar lista" title="Actualizar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"></path><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"></path><path d="M21 3v5h-5"></path><path d="M3 21v-5h5"></path></svg>
+          </button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Filtros de aplicaciones">
+          <button type="button" class="tab active" data-filter="all" role="tab">Todas <span id="count-all" class="count">0</span></button>
+          <button type="button" class="tab" data-filter="user" role="tab">Usuario <span id="count-user" class="count">0</span></button>
+          <button type="button" class="tab" data-filter="system" role="tab">Sistema <span id="count-system" class="count">0</span></button>
+          <button type="button" class="tab" data-filter="disabled" role="tab">Deshabilitadas <span id="count-disabled" class="count">0</span></button>
+        </div>
+      </div>
+
+      <div id="apps-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+      <div id="apps-list" class="apps-list"></div>
+      <div id="apps-empty" class="empty hidden"></div>
+    </section>
+  </div>
+
+  <!-- ============ LOG SHEET ============ -->
+  <div id="log-overlay" class="sheet-overlay hidden"></div>
+  <section id="log-sheet" class="sheet hidden" aria-label="Registro de comandos">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Registro de comandos</h2>
+      <div class="sheet-head-actions">
+        <button type="button" id="log-clear" class="sheet-action">Limpiar</button>
+        <button type="button" id="log-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="log-list" class="log-list"></div>
+  </section>
+
+  <!-- ============ CONFIRM MODAL ============ -->
+  <div id="confirm-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <h2 id="confirm-title">¿Desinstalar aplicación?</h2>
+      <p>Se desinstalará <strong id="confirm-pkg"></strong> para el usuario 0. Esta acción puede eliminar sus datos y no se puede deshacer fácilmente.</p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="confirm-ok" class="btn btn-danger">Desinstalar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var invoke = function (cmd, args) {
+        var t = window.__TAURI__;
+        if (!t || !t.core || typeof t.core.invoke !== 'function') {
+          return Promise.reject(new Error('API de Tauri no disponible'));
+        }
+        return t.core.invoke(cmd, args || {});
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      var esc = function (value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+          if (ch === '&') return '&amp;';
+          if (ch === '<') return '&lt;';
+          if (ch === '>') return '&gt;';
+          if (ch === '"') return '&quot;';
+          return '&#39;';
+        });
+      };
+
+      var normalizeError = function (err) {
+        if (!err) return 'Error desconocido';
+        if (err.message) return String(err.message);
+        return String(err);
+      };
+
+      var SVG = {
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><path d="M10.5 18.5h3"></path></svg>',
+        trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></svg>',
+        play: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>',
+        reinstall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>',
+        chip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"></path></svg>',
+        user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>',
+        warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+      };
+
+      /* ---------- State ---------- */
+
+      var RECENTS_KEY = 'adbcontrol.recents.v1';
+      var recents = [];
+      var packages = [];
+      var currentFilter = 'all';
+      var query = '';
+      var logs = [];
+      var currentDevice = null;
+      var connecting = false;
+      var refreshing = false;
+      var refreshPending = false;
+      var refreshWaiters = [];
+      var actionBusy = false;
+      var toastTimer = null;
+      var confirmResolver = null;
+
+      /* ---------- Connect screen ---------- */
+
+      function showConnectStatus(msg, type) {
+        var el = $('connect-status');
+        if (!msg) {
+          el.className = 'status hidden';
+          el.innerHTML = '';
+          return;
+        }
+        el.className = 'status ' + (type || 'info');
+        el.innerHTML = (type === 'loading' ? '<span class="spinner"></span>' : '') + '<span>' + esc(msg) + '</span>';
+      }
+
+      function setConnecting(on) {
+        connecting = on;
+        var buttons = document.querySelectorAll('.connect-btn');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = on;
+      }
+
+      function switchMode(mode) {
+        var buttons = document.querySelectorAll('.seg-btn');
+        for (var i = 0; i < buttons.length; i++) {
+          var active = buttons[i].getAttribute('data-mode') === mode;
+          buttons[i].classList.toggle('active', active);
+          buttons[i].setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+        var panels = ['tcp', 'pair', 'wireless'];
+        for (var j = 0; j < panels.length; j++) {
+          $('panel-' + panels[j]).classList.toggle('hidden', panels[j] !== mode);
+        }
+        showConnectStatus('', 'info');
+      }
+
+      function connectTo(host, port, mode) {
+        if (connecting) return;
+        host = String(host == null ? '' : host).trim();
+        port = parseInt(port, 10);
+        if (!host) {
+          showConnectStatus('Ingresa la IP o host del dispositivo.', 'error');
+          return;
+        }
+        if (!port || port < 1 || port > 65535) {
+          showConnectStatus('Ingresa un puerto válido (1-65535).', 'error');
+          return;
+        }
+        setConnecting(true);
+        showConnectStatus('Conectando con ' + host + ':' + port + '… Si el teléfono lo pide, acepta el aviso de depuración.', 'loading');
+        invoke('adb_connect', { host: host, port: port }).then(function () {
+          setConnecting(false);
+          showConnectStatus('', 'info');
+          var safeMode = mode === 'wireless' ? 'wireless' : 'tcp';
+          addRecent(host, port, safeMode);
+          currentDevice = { host: host, port: port, mode: safeMode };
+          enterAppsView();
+        }).catch(function (err) {
+          setConnecting(false);
+          showConnectStatus(normalizeError(err), 'error');
+        });
+      }
+
+      function loadRecents() {
+        try {
+          var raw = localStorage.getItem(RECENTS_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) parsed = [];
+          recents = [];
+          for (var i = 0; i < parsed.length; i++) {
+            var r = parsed[i];
+            if (!r || !r.host) continue;
+            var port = Number(r.port);
+            if (!port || port < 1 || port > 65535) continue;
+            recents.push({
+              host: String(r.host),
+              port: port,
+              mode: r.mode === 'wireless' ? 'wireless' : 'tcp',
+              at: Number(r.at) || 0
+            });
+          }
+        } catch (e) {
+          recents = [];
+        }
+      }
+
+      function saveRecents() {
+        try {
+          localStorage.setItem(RECENTS_KEY, JSON.stringify(recents));
+        } catch (e) {
+          /* almacenamiento no disponible */
+        }
+      }
+
+      function addRecent(host, port, mode) {
+        var next = [];
+        for (var i = 0; i < recents.length; i++) {
+          if (!(recents[i].host === host && recents[i].port === port)) next.push(recents[i]);
+        }
+        next.unshift({ host: host, port: port, mode: mode, at: Date.now() });
+        recents = next.slice(0, 8);
+        saveRecents();
+        renderRecents();
+      }
+
+      function removeRecent(host, port) {
+        var next = [];
+        for (var i = 0; i < recents.length; i++) {
+          if (!(recents[i].host === host && recents[i].port === port)) next.push(recents[i]);
+        }
+        recents = next;
+        saveRecents();
+        renderRecents();
+      }
+
+      function renderRecents() {
+        var wrap = $('recents-list');
+        var clearBtn = $('clear-recents');
+        if (!recents.length) {
+          wrap.innerHTML = '<div class="recents-empty">Aún no hay dispositivos guardados. Al conectar uno aparecerá aquí.</div>';
+          clearBtn.classList.add('hidden');
+          return;
+        }
+        clearBtn.classList.remove('hidden');
+        var html = '';
+        for (var i = 0; i < recents.length; i++) {
+          var r = recents[i];
+          var isSelf = r.host === '127.0.0.1' && r.port === 5555;
+          var modeLabel = (r.mode === 'wireless' ? 'Inalámbrico' : 'TCP/IP') + (isSelf ? ' · Este dispositivo' : '');
+          html += '<div class="recent-item">' +
+            '<button type="button" class="recent-main" data-host="' + esc(r.host) + '" data-port="' + r.port + '" data-mode="' + esc(r.mode) + '">' +
+              '<span class="recent-glyph">' + SVG.phone + '</span>' +
+              '<span class="recent-text"><strong>' + esc(r.host + ':' + r.port) + '</strong><small>' + modeLabel + '</small></span>' +
+              '<span class="recent-go">Conectar</span>' +
+            '</button>' +
+            '<button type="button" class="recent-del" data-del-host="' + esc(r.host) + '" data-del-port="' + r.port + '" aria-label="Eliminar dispositivo">' + SVG.trash + '</button>' +
+          '</div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      /* ---------- Apps screen ---------- */
+
+      function showAppsStatus(msg, type) {
+        var el = $('apps-status');
+        if (!msg) {
+          el.className = 'inline-status hidden';
+          el.innerHTML = '';
+          return;
+        }
+        el.className = 'inline-status ' + (type || 'info');
+        el.innerHTML = (type === 'loading' ? '<span class="spinner"></span>' : '') + '<span>' + esc(msg) + '</span>';
+      }
+
+      function updateCounts() {
+        var user = 0;
+        var system = 0;
+        var disabled = 0;
+        for (var i = 0; i < packages.length; i++) {
+          if (packages[i].system) system++; else user++;
+          if (packages[i].disabled) disabled++;
+        }
+        $('count-all').textContent = packages.length;
+        $('count-user').textContent = user;
+        $('count-system').textContent = system;
+        $('count-disabled').textContent = disabled;
+      }
+
+      function skeletonHtml() {
+        var html = '';
+        for (var i = 0; i < 4; i++) {
+          html += '<div class="skeleton-card">' +
+            '<div class="skeleton-line w60"></div>' +
+            '<div class="skeleton-line w35"></div>' +
+            '<div class="skeleton-actions">' +
+              '<div class="skeleton-btn"></div><div class="skeleton-btn"></div>' +
+              '<div class="skeleton-btn"></div><div class="skeleton-btn"></div>' +
+            '</div>' +
+          '</div>';
+        }
+        return html;
+      }
+
+      function actionBtn(action, label, icon, extraAttrs) {
+        return '<button type="button" class="act act-' + action + '" data-action="' + action + '" data-pkg="PKG_PLACEHOLDER" ' + (extraAttrs || '') + '>' +
+          icon + '<span>' + label + '</span></button>';
+      }
+
+      function appCard(p) {
+        var name = esc(p.name);
+        var isSystem = !!p.system;
+        var isDisabled = !!p.disabled;
+        var sql = function (action, label, icon, attrs) {
+          return '<button type="button" class="act act-' + action + '" data-action="' + action + '" data-pkg="' + name + '" ' + (attrs || '') + '>' +
+            icon + '<span>' + label + '</span></button>';
+        };
+        return '<article class="app-card' + (isDisabled ? ' is-disabled' : '') + '">' +
+          '<div class="app-head">' +
+            '<div class="app-glyph" aria-hidden="true">' + (isSystem ? SVG.chip : SVG.user) + '</div>' +
+            '<div class="app-meta">' +
+              '<div class="app-name" title="' + name + '">' + name + '</div>' +
+              '<div class="app-badges">' +
+                '<span class="badge ' + (isSystem ? 'badge-system' : 'badge-user') + '">' + (isSystem ? 'Sistema' : 'Usuario') + '</span>' +
+                (isDisabled ? '<span class="badge badge-disabled">Deshabilitada</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="app-actions">' +
+            sql('enable', 'Activar', SVG.play, isDisabled ? '' : 'disabled') +
+            sql('disable', 'Desactivar', SVG.pause, isDisabled ? 'disabled' : '') +
+            sql('uninstall', 'Desinstalar', SVG.trash, '') +
+            sql('reinstall', 'Reinstalar', SVG.reinstall, '') +
+          '</div>' +
+        '</article>';
+      }
+
+      function renderApps() {
+        updateCounts();
+        var q = query.trim().toLowerCase();
+        var filtered = [];
+        for (var i = 0; i < packages.length; i++) {
+          var p = packages[i];
+          if (currentFilter === 'user' && p.system) continue;
+          if (currentFilter === 'system' && !p.system) continue;
+          if (currentFilter === 'disabled' && !p.disabled) continue;
+          if (q && p.name.toLowerCase().indexOf(q) === -1) continue;
+          filtered.push(p);
+        }
+        var list = $('apps-list');
+        var empty = $('apps-empty');
+        if (!filtered.length) {
+          list.innerHTML = '';
+          empty.classList.remove('hidden');
+          if (!packages.length) {
+            empty.innerHTML = '<div class="empty-icon">' + SVG.search + '</div><p>Aún no hay aplicaciones cargadas. Toca actualizar para reintentar.</p>';
+          } else {
+            empty.innerHTML = '<div class="empty-icon">' + SVG.search + '</div><p>No se encontraron aplicaciones con este filtro o búsqueda.</p>';
+          }
+          return;
+        }
+        empty.classList.add('hidden');
+        var html = '';
+        for (var j = 0; j < filtered.length; j++) html += appCard(filtered[j]);
+        list.innerHTML = html;
+      }
+
+      function refreshPackages(showStatus) {
+        if (refreshing) {
+          refreshPending = true;
+          return new Promise(function (resolve) { refreshWaiters.push(resolve); });
+        }
+        refreshing = true;
+        $('btn-refresh').classList.add('is-loading');
+        if (showStatus) {
+          showAppsStatus('Cargando aplicaciones del dispositivo…', 'loading');
+          $('apps-empty').classList.add('hidden');
+          if (!packages.length) $('apps-list').innerHTML = skeletonHtml();
+        }
+        function finish() {
+          refreshing = false;
+          $('btn-refresh').classList.remove('is-loading');
+          var waiters = refreshWaiters;
+          refreshWaiters = [];
+          if (refreshPending) {
+            refreshPending = false;
+            refreshPackages(false).then(function () {
+              for (var i = 0; i < waiters.length; i++) waiters[i]();
+            });
+          } else {
+            for (var j = 0; j < waiters.length; j++) waiters[j]();
+          }
+        }
+        return invoke('adb_list_packages').then(function (res) {
+          packages = Array.isArray(res) ? res : [];
+          renderApps();
+          if (showStatus) showAppsStatus('', 'info');
+        }).catch(function (err) {
+          showAppsStatus('No se pudieron obtener las aplicaciones: ' + normalizeError(err), 'error');
+          if (!packages.length) {
+            $('apps-list').innerHTML = '';
+            $('apps-empty').classList.remove('hidden');
+            $('apps-empty').innerHTML = '<div class="empty-icon">' + SVG.warning + '</div><p>No se pudo cargar la lista. Toca el botón de actualizar para reintentar.</p>';
+          }
+        }).then(finish, finish);
+      }
+
+      function enterAppsView() {
+        $('connect-view').classList.add('hidden');
+        $('apps-view').classList.remove('hidden');
+        $('device-pill').textContent = currentDevice.host + ':' + currentDevice.port;
+        $('search-input').value = '';
+        query = '';
+        $('search-clear').classList.add('hidden');
+        currentFilter = 'all';
+        var tabs = document.querySelectorAll('.tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-filter') === 'all');
+        }
+        packages = [];
+        updateCounts();
+        showAppsStatus('', 'info');
+        window.scrollTo(0, 0);
+        refreshPackages(true);
+      }
+
+      function resetFilterTabs() {
+        currentFilter = 'all';
+        var tabs = document.querySelectorAll('.tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-filter') === 'all');
+        }
+      }
+
+      /* ---------- Log ---------- */
+
+      function timeNow() {
+        return new Date().toTimeString().slice(0, 8);
+      }
+
+      function addLog(entry) {
+        logs.unshift(entry);
+        if (logs.length > 100) logs = logs.slice(0, 100);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        var count = $('log-count');
+        if (logs.length) {
+          count.textContent = String(logs.length);
+          count.classList.remove('hidden');
+        } else {
+          count.classList.add('hidden');
+        }
+        var wrap = $('log-list');
+        if (!logs.length) {
+          wrap.innerHTML = '<div class="log-empty">Aún no hay comandos ejecutados.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < logs.length; i++) {
+          var entry = logs[i];
+          html += '<div class="log-entry ' + (entry.ok ? 'ok' : 'err') + '">' +
+            '<div class="log-line">' +
+              '<span class="log-time">' + esc(entry.time) + '</span>' +
+              '<span class="log-status">' + (entry.ok ? 'OK' : 'ERROR') + '</span>' +
+            '</div>' +
+            '<code class="log-cmd">$ ' + esc(entry.command) + '</code>' +
+            '<pre class="log-res">' + esc(entry.response) + '</pre>' +
+          '</div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      function openLog() {
+        renderLogs();
+        $('log-overlay').classList.remove('hidden');
+        $('log-sheet').classList.remove('hidden');
+      }
+
+      function closeLog() {
+        $('log-overlay').classList.add('hidden');
+        $('log-sheet').classList.add('hidden');
+      }
+
+      /* ---------- Confirm modal ---------- */
+
+      function confirmUninstall(pkg) {
+        return new Promise(function (resolve) {
+          confirmResolver = resolve;
+          $('confirm-pkg').textContent = pkg;
+          $('confirm-overlay').classList.remove('hidden');
+        });
+      }
+
+      function closeConfirm(result) {
+        $('confirm-overlay').classList.add('hidden');
+        if (confirmResolver) {
+          var resolve = confirmResolver;
+          confirmResolver = null;
+          resolve(result);
+        }
+      }
+
+      /* ---------- Toast ---------- */
+
+      function toast(msg, type) {
+        var el = $('toast');
+        el.textContent = msg;
+        el.className = 'toast ' + (type || '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = 'toast hidden';
+        }, 2800);
+      }
+
+      /* ---------- App actions ---------- */
+
+      function runLogged(command) {
+        return invoke('adb_shell', { command: command }).then(function (res) {
+          var text = res == null ? '' : String(res).trim();
+          var response = text || '(sin salida)';
+          var ok = !/failure|error|exception|denied|not found|unknown|unable to/i.test(response);
+          addLog({ time: timeNow(), command: command, response: response, ok: ok });
+          return { ok: ok, response: response };
+        }).catch(function (err) {
+          var response = normalizeError(err);
+          addLog({ time: timeNow(), command: command, response: response, ok: false });
+          return { ok: false, response: response };
+        });
+      }
+
+      function labelForAction(action) {
+        if (action === 'enable') return 'Activar';
+        if (action === 'disable') return 'Desactivar';
+        if (action === 'uninstall') return 'Desinstalar';
+        if (action === 'reinstall') return 'Reinstalar';
+        return 'Acción';
+      }
+
+      function handleAppAction(action, pkg) {
+        if (actionBusy) return;
+        if (!/^[A-Za-z0-9_.]+$/.test(pkg)) {
+          toast('Nombre de paquete inválido', 'err');
+          return;
+        }
+        var command = '';
+        if (action === 'enable') {
+          command = 'pm enable ' + pkg;
+        } else if (action === 'disable') {
+          command = 'pm disable-user --user 0 ' + pkg;
+        } else if (action === 'reinstall') {
+          command = 'cmd package install-existing ' + pkg;
+        } else if (action === 'uninstall') {
+          command = 'pm uninstall --user 0 ' + pkg;
+        } else {
+          return;
+        }
+
+        var proceed = action === 'uninstall' ? confirmUninstall(pkg) : Promise.resolve(true);
+        proceed.then(function (confirmed) {
+          if (!confirmed) return;
+          actionBusy = true;
+          document.body.classList.add('action-busy');
+          showAppsStatus('Ejecutando ' + command + '…', 'loading');
+          runLogged(command).then(function (result) {
+            if (result.ok) {
+              toast(labelForAction(action) + ' completado', 'ok');
+              showAppsStatus('', 'info');
+            } else {
+              toast('El comando devolvió un error', 'err');
+              showAppsStatus('Respuesta: ' + result.response, 'error');
+            }
+            return refreshPackages(false);
+          }).catch(function (err) {
+            toast(normalizeError(err), 'err');
+          }).finally(function () {
+            actionBusy = false;
+            document.body.classList.remove('action-busy');
+          });
+        });
+      }
+
+      /* ---------- Events ---------- */
+
+      var segBtns = document.querySelectorAll('.seg-btn');
+      for (var s = 0; s < segBtns.length; s++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            switchMode(btn.getAttribute('data-mode'));
+          });
+        })(segBtns[s]);
+      }
+
+      $('form-tcp').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        connectTo($('tcp-host').value, $('tcp-port').value, 'tcp');
+      });
+
+      $('btn-self').addEventListener('click', function () {
+        $('tcp-host').value = '127.0.0.1';
+        $('tcp-port').value = '5555';
+        switchMode('tcp');
+        connectTo('127.0.0.1', 5555, 'tcp');
+      });
+
+      $('form-pair').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (connecting) return;
+        var host = $('pair-host').value.trim();
+        var port = parseInt($('pair-port').value, 10);
+        var code = $('pair-code').value.trim();
+        if (!host) {
+          showConnectStatus('Ingresa la IP del dispositivo.', 'error');
+          return;
+        }
+        if (!port || port < 1 || port > 65535) {
+          showConnectStatus('Ingresa el puerto de emparejamiento.', 'error');
+          return;
+        }
+        if (!/^\d{6}$/.test(code)) {
+          showConnectStatus('El código de emparejamiento debe tener 6 dígitos.', 'error');
+          return;
+        }
+        setConnecting(true);
+        showConnectStatus('Emparejando con ' + host + ':' + port + '…', 'loading');
+        invoke('adb_pair', { host: host, port: port, code: code }).then(function () {
+          showConnectStatus('Emparejamiento completado. Ahora conecta desde Inalámbrico.', 'success');
+        }).catch(function (err) {
+          showConnectStatus(normalizeError(err), 'error');
+        }).finally(function () {
+          setConnecting(false);
+        });
+      });
+
+      $('pair-code').addEventListener('input', function (ev) {
+        ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 6);
+      });
+
+      $('form-wireless').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        connectTo($('wl-host').value, $('wl-port').value, 'wireless');
+      });
+
+      $('recents-list').addEventListener('click', function (ev) {
+        var del = ev.target.closest ? ev.target.closest('.recent-del') : null;
+        if (del) {
+          removeRecent(del.getAttribute('data-del-host'), Number(del.getAttribute('data-del-port')));
+          return;
+        }
+        var main = ev.target.closest ? ev.target.closest('.recent-main') : null;
+        if (main && !connecting) {
+          var host = main.getAttribute('data-host');
+          var port = Number(main.getAttribute('data-port'));
+          var mode = main.getAttribute('data-mode') === 'wireless' ? 'wireless' : 'tcp';
+          switchMode(mode);
+          if (mode === 'wireless') {
+            $('wl-host').value = host;
+            $('wl-port').value = String(port);
+          } else {
+            $('tcp-host').value = host;
+            $('tcp-port').value = String(port);
+          }
+          connectTo(host, port, mode);
+        }
+      });
+
+      $('clear-recents').addEventListener('click', function () {
+        recents = [];
+        saveRecents();
+        renderRecents();
+      });
+
+      $('search-input').addEventListener('input', function (ev) {
+        query = ev.target.value;
+        $('search-clear').classList.toggle('hidden', !query);
+        renderApps();
+      });
+
+      $('search-clear').addEventListener('click', function () {
+        query = '';
+        $('search-input').value = '';
+        $('search-clear').classList.add('hidden');
+        renderApps();
+        $('search-input').focus();
+      });
+
+      var filterTabs = document.querySelectorAll('.tab');
+      for (var t = 0; t < filterTabs.length; t++) {
+        (function (tab) {
+          tab.addEventListener('click', function () {
+            currentFilter = tab.getAttribute('data-filter');
+            for (var k = 0; k < filterTabs.length; k++) {
+              filterTabs[k].classList.toggle('active', filterTabs[k] === tab);
+            }
+            renderApps();
+          });
+        })(filterTabs[t]);
+      }
+
+      $('btn-refresh').addEventListener('click', function () {
+        if (!actionBusy) refreshPackages(true);
+      });
+
+      $('apps-list').addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('button[data-action]') : null;
+        if (!btn || btn.disabled) return;
+        handleAppAction(btn.getAttribute('data-action'), btn.getAttribute('data-pkg'));
+      });
+
+      $('btn-disconnect').addEventListener('click', function () {
+        if (actionBusy) return;
+        invoke('adb_disconnect', {}).catch(function () {});
+        currentDevice = null;
+        packages = [];
+        actionBusy = false;
+        closeLog();
+        closeConfirm(false);
+        $('apps-view').classList.add('hidden');
+        $('connect-view').classList.remove('hidden');
+        showConnectStatus('', 'info');
+        window.scrollTo(0, 0);
+      });
+
+      $('btn-log').addEventListener('click', openLog);
+      $('log-close').addEventListener('click', closeLog);
+      $('log-overlay').addEventListener('click', closeLog);
+      $('log-clear').addEventListener('click', function () {
+        logs = [];
+        renderLogs();
+      });
+
+      $('confirm-cancel').addEventListener('click', function () { closeConfirm(false); });
+      $('confirm-ok').addEventListener('click', function () { closeConfirm(true); });
+      $('confirm-overlay').addEventListener('click', function (ev) {
+        if (ev.target === $('confirm-overlay')) closeConfirm(false);
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
+          else if (!$('log-sheet').classList.contains('hidden')) closeLog();
+        }
+      });
+
+      /* ---------- Init ---------- */
+
+      loadRecents();
+      renderRecents();
+      renderLogs();
+      resetFilterTabs();
+    })();
+  </script>
+</body>
+</html>

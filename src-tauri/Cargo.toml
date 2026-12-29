@@ -1,0 +1,27 @@
+[package]
+name = "adbcontrol"
+version = "0.1.0"
+description = "ADB Control"
+authors = ["Breniak19"]
+edition = "2021"
+
+[lib]
+name = "adbcontrol_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "=2.13.1", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+adb_client = { version = "=4.0.1", default-features = false }
+rsa = { version = "=0.10.0", default-features = false, features = ["encoding", "getrandom", "pkcs1v15"] }
+rand = { version = "=0.10.4", default-features = false, features = ["thread_rng"] }
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = true
+codegen-units = 1
