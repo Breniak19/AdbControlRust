@@ -134,6 +134,28 @@ class AdbNativePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   @Command
+  fun openExternalUrl(invoke: Invoke) {
+    val args = invoke.getArgs()
+    val url = args.optString("url", "").trim()
+    if (!url.startsWith("https://") && !url.startsWith("http://")) {
+      invoke.reject("URL inválida")
+      return
+    }
+    activity.runOnUiThread {
+      try {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        activity.startActivity(intent)
+        val result = JSObject()
+        result.put("ok", true)
+        invoke.resolve(result)
+      } catch (e: Exception) {
+        invoke.reject("No se pudo abrir el navegador: ${e.message}")
+      }
+    }
+  }
+
+  @Command
   fun getLocalApps(invoke: Invoke) {
     synchronized(localAppsLock) {
       val cached = cachedLocalApps

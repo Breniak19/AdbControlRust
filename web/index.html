@@ -972,6 +972,20 @@
       border-color: rgba(96, 165, 250, 0.24);
     }
 
+    .act-search {
+      grid-column: 1 / -1;
+      min-height: 34px;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.06);
+      border-color: rgba(148, 163, 184, 0.16);
+      font-weight: 650;
+    }
+
+    .act-search svg {
+      width: 13px;
+      height: 13px;
+    }
+
     .empty {
       display: flex;
       flex-direction: column;
@@ -2187,6 +2201,7 @@
             sql('disable', 'Desactivar', SVG.pause, isDisabled ? 'disabled' : '') +
             sql('uninstall', 'Desinstalar', SVG.trash, '') +
             sql('reinstall', 'Reinstalar', SVG.reinstall, '') +
+            sql('search', 'Buscar', SVG.search, '') +
           '</div>' +
         '</article>';
       }
@@ -2397,6 +2412,23 @@
         if (action === 'uninstall') return 'Desinstalar';
         if (action === 'reinstall') return 'Reinstalar';
         return 'Acción';
+      }
+
+      function searchPackage(pkg) {
+        if (!/^[A-Za-z0-9_.]+$/.test(pkg)) {
+          toast('Nombre de paquete inválido', 'err');
+          return;
+        }
+        var url = 'https://www.google.com/search?q="' + encodeURIComponent(pkg) +
+          '"+que+es+es+seguro+deshabilitar+o+desinstalar+android';
+        invoke('adb_open_url', { url: url }).then(function () {
+          addLog({ time: timeNow(), command: 'Buscar ' + pkg + ' en el navegador', response: 'Navegador abierto', ok: true });
+          toast('Abriendo búsqueda en el navegador…', 'ok');
+        }).catch(function (err) {
+          var msg = normalizeError(err);
+          addLog({ time: timeNow(), command: 'Buscar ' + pkg + ' en el navegador', response: msg, ok: false });
+          toast(msg, 'err');
+        });
       }
 
       function handleAppAction(action, pkg) {
@@ -2641,7 +2673,13 @@
       $('apps-list').addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('button[data-action]') : null;
         if (!btn || btn.disabled) return;
-        handleAppAction(btn.getAttribute('data-action'), btn.getAttribute('data-pkg'));
+        var action = btn.getAttribute('data-action');
+        var pkg = btn.getAttribute('data-pkg');
+        if (action === 'search') {
+          searchPackage(pkg);
+          return;
+        }
+        handleAppAction(action, pkg);
       });
 
       $('btn-disconnect').addEventListener('click', function () {

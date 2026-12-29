@@ -1332,6 +1332,27 @@ async fn adb_local_apps(state: State<'_, AppState>) -> Result<serde_json::Value,
 }
 
 #[tauri::command]
+async fn adb_open_url(state: State<'_, AppState>, url: String) -> Result<(), String> {
+    let url = url.trim().to_string();
+    if !url.starts_with("https://") && !url.starts_with("http://") {
+        return Err("URL inválida".to_string());
+    }
+    #[cfg(target_os = "android")]
+    {
+        let _: serde_json::Value = state
+            .native
+            .call("openExternalUrl", serde_json::json!({ "url": url }))
+            .await?;
+        Ok(())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (state, url);
+        Err("Abrir el navegador solo está disponible en Android.".to_string())
+    }
+}
+
+#[tauri::command]
 async fn adb_discover(state: State<'_, AppState>) -> Result<DiscoveryResult, String> {
     discover_with_permissions(&state).await
 }
@@ -1482,6 +1503,7 @@ pub fn run() {
             adb_shell,
             adb_list_packages,
             adb_local_apps,
+            adb_open_url,
             adb_discover,
             adb_start_notification,
             adb_stop_notification,
