@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use libadb::error::AuthError;
 use libadb::keys::rsa::rand_core::OsRng;
-use libadb::keys::{store, AdbKey, KeyName};
+use libadb::keys::{AdbKey, KeyName};
 use libadb::pairing::{self, PairingError};
 use libadb::shell::v2 as shell_v2;
 use libadb::tls::{TlsClientConfig, TlsIdentity};
@@ -86,6 +86,14 @@ struct PermissionResult {
     all: bool,
 }
 
+#[derive(Deserialize, Debug, Default)]
+struct StoragePaths {
+    #[serde(default)]
+    files: String,
+    #[serde(default)]
+    cache: String,
+}
+
 #[derive(Deserialize, Debug)]
 struct InboxMessage {
     action: String,
@@ -105,8 +113,166 @@ struct NativeEvent {
     guid: Option<String>,
 }
 
+fn write_key_file(path: &Path, bytes: &[u8], private: bool) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(if private { 0o600 } else { 0o644 });
+    }
+    let mut file = options.open(path)?;
+    file.write_all(bytes)?;
+    file.sync_all()?;
+    Ok(())
+}
+
+fn persist_key(dir: &Path, key: &AdbKey) -> Result<(), String> {
+    let private_path = dir.join("adbkey");
+    let public_path = dir.join("adbkey.pub");
+    let pem = key
+        .to_pkcs8_pem()
+        .map_err(|e| format!("No se pudo exportar la clave ADB: {e}"))?;
+    write_key_file(&private_path, pem.as_bytes(), true)
+        .map_err(|e| format!("{}: {e}", private_path.display()))?;
+    write_key_file(&public_path, key.public_key_line(), false)
+        .map_err(|e| format!("{}: {e}", public_path.display()))?;
+    Ok(())
+}
+
+fn load_or_create_identity(
+    dirs: Vec<PathBuf>,
+) -> Result<(AdbKey, TlsClientConfig), String> {
+    let mut rng = OsRng;
+    let name = KeyName::new("adbcontrol@android")
+        .map_err(|e| format!("Nombre de clave ADB inválido: {e}"))?;
+    let mut seen: HashSet<PathBuf> = HashSet::new();
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    for dir in dirs {
+        if seen.insert(dir.clone()) {
+            candidates.push(dir);
+        }
+    }
+
+    // 1) Intentar cargar una clave existente de algún directorio candidato.
+    let mut key: Option<AdbKey> = None;
+    let mut storage: Option<PathBuf> = None;
+    for dir in &candidates {
+        if let Err(e) = fs::create_dir_all(dir) {
+            eprintln!(
+                "[ADB Control] No se pudo crear el directorio {}: {e}",
+                dir.display()
+            );
+            continue;
+        }
+        let private_path = dir.join("adbkey");
+        match fs::read_to_string(&private_path) {
+            Ok(pem) if !pem.trim().is_empty() => {
+                let parsed = if pem.contains("BEGIN RSA PRIVATE KEY") {
+                    AdbKey::from_pkcs1_pem(&pem, &mut rng, name)
+                } else {
+                    AdbKey::from_pkcs8_pem(&pem, &mut rng, name)
+                };
+                match parsed {
+                    Ok(loaded) => {
+                        eprintln!(
+                            "[ADB Control] Clave ADB cargada desde {}",
+                            private_path.display()
+                        );
+                        key = Some(loaded);
+                        storage = Some(dir.clone());
+                        break;
+                    }
+                    Err(e) => {
+                        eprintln!(
+                            "[ADB Control] Clave ADB inválida en {}: {e}",
+                            private_path.display()
+                        );
+                    }
+                }
+            }
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                eprintln!(
+                    "[ADB Control] No se pudo leer {}: {e}",
+                    private_path.display()
+                );
+            }
+        }
+    }
+
+    // 2) Si no existe, generar la clave (RSA-2048) en memoria.
+    let key = match key {
+        Some(loaded) => loaded,
+        None => AdbKey::generate(&mut rng, name)
+            .map_err(|e| format!("No se pudo generar la clave RSA ADB: {e}"))?,
+    };
+
+    // 3) Asegurar que adbkey y adbkey.pub quedan guardados en un directorio escribible.
+    if let Some(dir) = storage.clone() {
+        let private_ok = dir.join("adbkey").is_file();
+        let public_ok = dir.join("adbkey.pub").is_file();
+        if !private_ok || !public_ok {
+            match persist_key(&dir, &key) {
+                Ok(()) => eprintln!(
+                    "[ADB Control] Clave ADB guardada en {}",
+                    dir.display()
+                ),
+                Err(e) => {
+                    eprintln!(
+                        "[ADB Control] No se pudo guardar la clave ADB en {}: {e}",
+                        dir.display()
+                    );
+                    storage = None;
+                }
+            }
+        }
+    }
+
+    if storage.is_none() {
+        for dir in &candidates {
+            if let Err(e) = fs::create_dir_all(dir) {
+                eprintln!(
+                    "[ADB Control] No se pudo crear el directorio {}: {e}",
+                    dir.display()
+                );
+                continue;
+            }
+            match persist_key(dir, &key) {
+                Ok(()) => {
+                    eprintln!("[ADB Control] Clave ADB guardada en {}", dir.display());
+                    storage = Some(dir.clone());
+                    break;
+                }
+                Err(e) => {
+                    eprintln!(
+                        "[ADB Control] No se pudo guardar la clave ADB en {}: {e}",
+                        dir.display()
+                    );
+                }
+            }
+        }
+    }
+
+    if storage.is_none() {
+        eprintln!(
+            "[ADB Control] Aviso: ningún directorio es escribible; usando clave ADB solo en memoria para esta sesión."
+        );
+    }
+
+    let identity = TlsIdentity::from_key(&key, &mut rng)
+        .map_err(|e| format!("No se pudo crear el certificado TLS de la clave ADB: {e}"))?;
+    let tls = TlsClientConfig::adb(&identity)
+        .map_err(|e| format!("No se pudo configurar TLS para ADB: {e}"))?;
+    Ok((key, tls))
+}
+
 struct Core {
-    dir: PathBuf,
+    dirs: Vec<PathBuf>,
+    #[cfg(target_os = "android")]
+    native: Option<native::NativeBridge<tauri::Wry>>,
     key: Option<AdbKey>,
     tls: Option<TlsClientConfig>,
     conn: Option<AdbConnection>,
@@ -114,9 +280,11 @@ struct Core {
 }
 
 impl Core {
-    fn new(dir: PathBuf) -> Self {
+    fn new(dirs: Vec<PathBuf>) -> Self {
         Self {
-            dir,
+            dirs,
+            #[cfg(target_os = "android")]
+            native: None,
             key: None,
             tls: None,
             conn: None,
@@ -128,18 +296,35 @@ impl Core {
         if self.key.is_some() && self.tls.is_some() {
             return Ok(());
         }
-        let dir = self.dir.clone();
+        let mut candidates = self.dirs.clone();
+        #[cfg(target_os = "android")]
+        {
+            if let Some(native) = &self.native {
+                match native
+                    .call::<StoragePaths>("getStoragePaths", serde_json::json!({}))
+                    .await
+                {
+                    Ok(paths) => {
+                        let mut front: Vec<PathBuf> = Vec::new();
+                        if !paths.files.trim().is_empty() {
+                            front.push(PathBuf::from(paths.files.trim()));
+                        }
+                        if !paths.cache.trim().is_empty() {
+                            front.push(PathBuf::from(paths.cache.trim()));
+                        }
+                        front.extend(candidates);
+                        candidates = front;
+                    }
+                    Err(e) => {
+                        eprintln!(
+                            "[ADB Control] No se pudieron obtener las rutas nativas de almacenamiento: {e}"
+                        );
+                    }
+                }
+            }
+        }
         let (key, tls) = tokio::task::spawn_blocking(move || -> Result<(AdbKey, TlsClientConfig), String> {
-            let mut rng = OsRng;
-            let name = KeyName::new("adbcontrol@android")
-                .map_err(|e| format!("Nombre de clave ADB inválido: {e}"))?;
-            let key = store::load_or_generate(&dir, &mut rng, name)
-                .map_err(|e| format!("No se pudo cargar o generar la clave ADB en {}: {e}", dir.display()))?;
-            let identity = TlsIdentity::from_key(&key, &mut rng)
-                .map_err(|e| format!("No se pudo crear el certificado TLS de la clave ADB: {e}"))?;
-            let tls = TlsClientConfig::adb(&identity)
-                .map_err(|e| format!("No se pudo configurar TLS para ADB: {e}"))?;
-            Ok((key, tls))
+            load_or_create_identity(candidates)
         })
         .await
         .map_err(|e| format!("Error interno generando la clave ADB: {e}"))??;
@@ -1215,18 +1400,37 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(native::init())
         .setup(|app| {
-            let base_dir = app
-                .path()
-                .app_data_dir()
-                .map_err(|e| std::io::Error::new(
-                    std::io::ErrorKind::Other,
-                    format!("No se pudo obtener el directorio de datos: {e}"),
-                ))?;
-            // En Android `app_data_dir()` es la raíz del paquete y no es escribible;
-            // las claves ADB deben guardarse dentro de la subcarpeta `files/`.
-            let dir = base_dir.join("files");
-            fs::create_dir_all(&dir)?;
-            let fallback_inbox_path = dir.join(INBOX_FILE);
+            // En Android `app_data_dir()` puede apuntar a la raíz del paquete
+            // (no escribible) o a una ruta de otro usuario. Por eso se prueban
+            // varios directorios y además se piden las rutas reales a Kotlin
+            // (`context.filesDir` y `context.cacheDir`) al cargar la clave.
+            let mut dirs: Vec<PathBuf> = Vec::new();
+            if let Ok(data) = app.path().app_data_dir() {
+                dirs.push(data.join("files"));
+            }
+            if let Ok(cache) = app.path().app_cache_dir() {
+                dirs.push(cache);
+            }
+            dirs.push(std::env::temp_dir());
+
+            let mut fallback_inbox_path: Option<PathBuf> = None;
+            for dir in &dirs {
+                match fs::create_dir_all(dir) {
+                    Ok(()) => {
+                        if fallback_inbox_path.is_none() {
+                            fallback_inbox_path = Some(dir.join(INBOX_FILE));
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!(
+                            "[ADB Control] No se pudo crear el directorio {}: {e}",
+                            dir.display()
+                        );
+                    }
+                }
+            }
+            let fallback_inbox_path = fallback_inbox_path
+                .unwrap_or_else(|| std::env::temp_dir().join(INBOX_FILE));
 
             #[cfg(target_os = "android")]
             let native_bridge = app
@@ -1234,8 +1438,14 @@ pub fn run() {
                 .inner()
                 .clone();
 
+            let mut core = Core::new(dirs);
+            #[cfg(target_os = "android")]
+            {
+                core.native = Some(native_bridge.clone());
+            }
+
             let state = AppState {
-                core: Arc::new(tokio::sync::Mutex::new(Core::new(dir))),
+                core: Arc::new(tokio::sync::Mutex::new(core)),
                 #[cfg(target_os = "android")]
                 native: native_bridge,
                 notification_active: Arc::new(AtomicBool::new(false)),

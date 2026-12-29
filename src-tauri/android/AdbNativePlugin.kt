@@ -117,6 +117,14 @@ class AdbNativePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   @Command
+  fun getStoragePaths(invoke: Invoke) {
+    val result = JSObject()
+    result.put("files", activity.filesDir.absolutePath)
+    result.put("cache", activity.cacheDir.absolutePath)
+    invoke.resolve(result)
+  }
+
+  @Command
   fun startPairingMode(invoke: Invoke) {
     val ok = PairingNotifications.show(
       activity,
