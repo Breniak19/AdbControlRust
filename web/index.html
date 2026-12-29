@@ -815,25 +815,47 @@
     .app-head {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 11px;
       margin-bottom: 11px;
     }
 
     .app-glyph {
-      width: 38px;
-      height: 38px;
-      flex: 0 0 38px;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
       display: grid;
       place-items: center;
-      border-radius: 11px;
+      border-radius: 12px;
+      overflow: hidden;
       color: var(--accent);
       background: rgba(45, 212, 191, 0.08);
       border: 1px solid rgba(45, 212, 191, 0.18);
     }
 
     .app-glyph svg {
-      width: 19px;
-      height: 19px;
+      width: 21px;
+      height: 21px;
+    }
+
+    .app-glyph.has-icon {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .app-glyph img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .app-glyph.avatar {
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 750;
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.16);
+      text-transform: uppercase;
     }
 
     .app-meta {
@@ -842,12 +864,21 @@
     }
 
     .app-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      word-break: break-word;
+      color: #f1f7fb;
+    }
+
+    .app-pkg {
+      margin-top: 2px;
       font-family: var(--mono);
-      font-size: 13.5px;
-      font-weight: 650;
+      font-size: 11px;
       line-height: 1.35;
       word-break: break-all;
-      color: #f1f7fb;
+      color: var(--muted);
+      opacity: 0.85;
     }
 
     .app-badges {
@@ -1551,7 +1582,7 @@
         <div class="toolbar">
           <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input id="search-input" class="search-input" type="search" placeholder="Buscar aplicación…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input id="search-input" class="search-input" type="search" placeholder="Buscar por nombre o paquete…" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button type="button" id="search-clear" class="search-clear hidden" aria-label="Borrar búsqueda">×</button>
           </div>
           <button type="button" id="btn-refresh" class="refresh-btn" aria-label="Actualizar lista" title="Actualizar">
@@ -1651,6 +1682,9 @@
       var RECENTS_KEY = 'adbcontrol.recents.v1';
       var recents = [];
       var packages = [];
+      var localApps = {};
+      var localAppsLoaded = false;
+      var localAppsLoading = false;
       var currentFilter = 'all';
       var query = '';
       var logs = [];
@@ -2039,24 +2073,109 @@
         return html;
       }
 
+      function prettyPackageName(pkg) {
+        var raw = String(pkg == null ? '' : pkg);
+        var parts = raw.split('.');
+        var segment = '';
+        for (var i = parts.length - 1; i >= 0; i--) {
+          if (parts[i]) {
+            segment = parts[i];
+            break;
+          }
+        }
+        if (!segment) segment = raw || 'App';
+        segment = segment
+          .replace(/[_\-]+/g, ' ')
+          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .trim();
+        if (!segment) segment = raw || 'App';
+        var words = segment.split(/\s+/);
+        for (var w = 0; w < words.length; w++) {
+          words[w] = words[w].charAt(0).toUpperCase() + words[w].slice(1);
+        }
+        return words.join(' ');
+      }
+
+      function appDisplayName(p) {
+        var local = localApps[p.name];
+        if (local && typeof local === 'object' && typeof local.label === 'string' && local.label.trim()) {
+          return local.label.trim();
+        }
+        return prettyPackageName(p.name);
+      }
+
+      function localIconBase64(pkg) {
+        var local = localApps[pkg];
+        if (local && typeof local === 'object' && typeof local.iconBase64 === 'string') {
+          var b64 = local.iconBase64.replace(/\s+/g, '');
+          if (b64 && /^[A-Za-z0-9+/=]+$/.test(b64)) return b64;
+        }
+        return '';
+      }
+
+      function packageColor(pkg) {
+        var s = String(pkg || '');
+        var h = 0;
+        for (var i = 0; i < s.length; i++) {
+          h = (h * 31 + s.charCodeAt(i)) % 360;
+        }
+        return 'hsl(' + h + ', 55%, 38%)';
+      }
+
+      function appInitial(displayName, pkg) {
+        var source = String(displayName || pkg || '?').trim();
+        for (var i = 0; i < source.length; i++) {
+          var ch = source.charAt(i);
+          if (/[0-9]/.test(ch) || ch.toUpperCase() !== ch.toLowerCase()) {
+            return ch.toUpperCase();
+          }
+        }
+        return '?';
+      }
+
+      function loadLocalApps() {
+        if (localAppsLoaded || localAppsLoading) return;
+        localAppsLoading = true;
+        invoke('adb_local_apps', {}).then(function (res) {
+          localApps = (res && typeof res === 'object' && !Array.isArray(res)) ? res : {};
+          localAppsLoaded = true;
+          if (packages.length) renderApps();
+        }).catch(function () {
+          /* sin nombres/íconos locales: se usan los nombres legibles automáticos */
+        }).then(function () {
+          localAppsLoading = false;
+        });
+      }
+
       function actionBtn(action, label, icon, extraAttrs) {
         return '<button type="button" class="act act-' + action + '" data-action="' + action + '" data-pkg="PKG_PLACEHOLDER" ' + (extraAttrs || '') + '>' +
           icon + '<span>' + label + '</span></button>';
       }
 
       function appCard(p) {
-        var name = esc(p.name);
+        var pkg = esc(p.name);
+        var displayName = appDisplayName(p);
+        var safeName = esc(displayName);
         var isSystem = !!p.system;
         var isDisabled = !!p.disabled;
         var sql = function (action, label, icon, attrs) {
-          return '<button type="button" class="act act-' + action + '" data-action="' + action + '" data-pkg="' + name + '" ' + (attrs || '') + '>' +
+          return '<button type="button" class="act act-' + action + '" data-action="' + action + '" data-pkg="' + pkg + '" ' + (attrs || '') + '>' +
             icon + '<span>' + label + '</span></button>';
         };
+        var iconB64 = localIconBase64(p.name);
+        var glyph;
+        if (iconB64) {
+          glyph = '<div class="app-glyph has-icon" aria-hidden="true"><img src="data:image/png;base64,' + iconB64 + '" alt="" loading="lazy"></div>';
+        } else {
+          glyph = '<div class="app-glyph avatar" aria-hidden="true" style="background:' + packageColor(p.name) + '">' +
+            esc(appInitial(displayName, p.name)) + '</div>';
+        }
         return '<article class="app-card' + (isDisabled ? ' is-disabled' : '') + '">' +
           '<div class="app-head">' +
-            '<div class="app-glyph" aria-hidden="true">' + (isSystem ? SVG.chip : SVG.user) + '</div>' +
+            glyph +
             '<div class="app-meta">' +
-              '<div class="app-name" title="' + name + '">' + name + '</div>' +
+              '<div class="app-name" title="' + safeName + '">' + safeName + '</div>' +
+              '<div class="app-pkg" title="' + pkg + '">' + pkg + '</div>' +
               '<div class="app-badges">' +
                 '<span class="badge ' + (isSystem ? 'badge-system' : 'badge-user') + '">' + (isSystem ? 'Sistema' : 'Usuario') + '</span>' +
                 (isDisabled ? '<span class="badge badge-disabled">Deshabilitada</span>' : '') +
@@ -2081,7 +2200,11 @@
           if (currentFilter === 'user' && p.system) continue;
           if (currentFilter === 'system' && !p.system) continue;
           if (currentFilter === 'disabled' && !p.disabled) continue;
-          if (q && p.name.toLowerCase().indexOf(q) === -1) continue;
+          if (q) {
+            var pkgMatch = p.name.toLowerCase().indexOf(q) !== -1;
+            var nameMatch = appDisplayName(p).toLowerCase().indexOf(q) !== -1;
+            if (!pkgMatch && !nameMatch) continue;
+          }
           filtered.push(p);
         }
         var list = $('apps-list');
@@ -2109,6 +2232,7 @@
         }
         refreshing = true;
         $('btn-refresh').classList.add('is-loading');
+        loadLocalApps();
         if (showStatus) {
           showAppsStatus('Cargando aplicaciones del dispositivo…', 'loading');
           $('apps-empty').classList.add('hidden');
@@ -2557,6 +2681,7 @@
       renderRecents();
       renderLogs();
       resetFilterTabs();
+      loadLocalApps();
       updateNotifyUi();
       listenNativeEvents();
       invoke('adb_get_state', {}).then(function (st) {

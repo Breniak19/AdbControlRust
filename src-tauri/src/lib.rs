@@ -1316,6 +1316,22 @@ async fn adb_list_packages(state: State<'_, AppState>) -> Result<Vec<PackageInfo
 }
 
 #[tauri::command]
+async fn adb_local_apps(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "android")]
+    {
+        state
+            .native
+            .call::<serde_json::Value>("getLocalApps", serde_json::json!({}))
+            .await
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = state;
+        Ok(serde_json::json!({}))
+    }
+}
+
+#[tauri::command]
 async fn adb_discover(state: State<'_, AppState>) -> Result<DiscoveryResult, String> {
     discover_with_permissions(&state).await
 }
@@ -1465,6 +1481,7 @@ pub fn run() {
             adb_disconnect,
             adb_shell,
             adb_list_packages,
+            adb_local_apps,
             adb_discover,
             adb_start_notification,
             adb_stop_notification,

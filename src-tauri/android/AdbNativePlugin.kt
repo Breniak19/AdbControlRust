@@ -9,11 +9,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
@@ -27,6 +31,7 @@ import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 
@@ -58,6 +63,10 @@ class AdbNativePlugin(private val activity: Activity) : Plugin(activity) {
   private val mainHandler = Handler(Looper.getMainLooper())
   private val discoveryQueue = ArrayDeque<() -> Unit>()
   private var discoveryBusy = false
+  private val localAppsLock = Any()
+  private var cachedLocalApps: JSObject? = null
+  private var localAppsLoading = false
+  private val pendingLocalApps = ArrayList<Invoke>()
 
   private fun isGranted(permission: String): Boolean {
     return ContextCompat.checkSelfPermission(activity, permission) ==
@@ -122,6 +131,87 @@ class AdbNativePlugin(private val activity: Activity) : Plugin(activity) {
     result.put("files", activity.filesDir.absolutePath)
     result.put("cache", activity.cacheDir.absolutePath)
     invoke.resolve(result)
+  }
+
+  @Command
+  fun getLocalApps(invoke: Invoke) {
+    synchronized(localAppsLock) {
+      val cached = cachedLocalApps
+      if (cached != null) {
+        invoke.resolve(cached)
+        return
+      }
+      pendingLocalApps.add(invoke)
+      if (localAppsLoading) return
+      localAppsLoading = true
+    }
+    Thread {
+      try {
+        val pm = activity.packageManager
+        @Suppress("DEPRECATION")
+        val installed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          pm.getInstalledApplications(
+            PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA.toLong())
+          )
+        } else {
+          pm.getInstalledApplications(PackageManager.GET_META_DATA)
+        }
+        val result = JSObject()
+        for (info in installed) {
+          val pkg = info.packageName ?: continue
+          val entry = JSObject()
+          val label = try {
+            pm.getApplicationLabel(info).toString().trim()
+          } catch (_: Exception) {
+            ""
+          }
+          entry.put("label", label.ifEmpty { pkg })
+          try {
+            val drawable = info.loadIcon(pm)
+            val icon = drawableToPngBase64(drawable, 64)
+            if (icon != null) entry.put("iconBase64", icon)
+          } catch (_: Exception) {
+          }
+          result.put(pkg, entry)
+        }
+        synchronized(localAppsLock) {
+          cachedLocalApps = result
+          localAppsLoading = false
+          val pending = ArrayList(pendingLocalApps)
+          pendingLocalApps.clear()
+          activity.runOnUiThread {
+            for (p in pending) p.resolve(result)
+          }
+        }
+      } catch (e: Exception) {
+        synchronized(localAppsLock) {
+          localAppsLoading = false
+          val pending = ArrayList(pendingLocalApps)
+          pendingLocalApps.clear()
+          activity.runOnUiThread {
+            for (p in pending) {
+              p.reject("No se pudieron leer las apps locales: ${e.message}")
+            }
+          }
+        }
+      }
+    }.start()
+  }
+
+  private fun drawableToPngBase64(drawable: Drawable, size: Int): String? {
+    return try {
+      val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+      val canvas = Canvas(bitmap)
+      drawable.setBounds(0, 0, size, size)
+      drawable.draw(canvas)
+      val out = ByteArrayOutputStream()
+      bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+      Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    } catch (_: Exception) {
+      null
+    } catch (_: OutOfMemoryError) {
+      null
+    }
   }
 
   @Command
