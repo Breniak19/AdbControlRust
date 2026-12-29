@@ -1215,13 +1215,16 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(native::init())
         .setup(|app| {
-            let dir = app
+            let base_dir = app
                 .path()
                 .app_data_dir()
                 .map_err(|e| std::io::Error::new(
                     std::io::ErrorKind::Other,
                     format!("No se pudo obtener el directorio de datos: {e}"),
                 ))?;
+            // En Android `app_data_dir()` es la raíz del paquete y no es escribible;
+            // las claves ADB deben guardarse dentro de la subcarpeta `files/`.
+            let dir = base_dir.join("files");
             fs::create_dir_all(&dir)?;
             let fallback_inbox_path = dir.join(INBOX_FILE);
 
