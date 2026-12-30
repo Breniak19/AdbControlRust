@@ -47,6 +47,7 @@ jobs:
           PKG_DIR="src-tauri/gen/android/app/src/main/java/com/breniak19/adbcontrol"
           mkdir -p "$PKG_DIR"
           cp src-tauri/android/AdbNativePlugin.kt "$PKG_DIR/AdbNativePlugin.kt"
+          cp -r src-tauri/android/res/. src-tauri/gen/android/app/src/main/res/
           MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
           if ! grep -q 'android.permission.POST_NOTIFICATIONS' "$MANIFEST"; then
             sed -i 's|<application|  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />\n<application|' "$MANIFEST"
