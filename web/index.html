@@ -1492,6 +1492,286 @@
       background: rgba(45, 212, 191, 0.08);
     }
 
+    /* ---------- Extras & Device tweaks ---------- */
+
+    .inline-status.success {
+      color: #bbf7d0;
+      border-color: rgba(52, 211, 153, 0.3);
+      background: rgba(52, 211, 153, 0.07);
+    }
+
+    .extras-btn {
+      flex: 0 0 auto;
+      align-self: flex-start;
+      margin-left: auto;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+      transition: color 130ms ease, background 130ms ease;
+    }
+
+    .extras-btn:active {
+      color: var(--accent);
+      background: rgba(45, 212, 191, 0.1);
+    }
+
+    .extras-head-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .extras-head-info h2 {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .extras-pkg {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted-2);
+      word-break: break-all;
+    }
+
+    .extras-sheet, .device-sheet {
+      max-height: 88vh;
+    }
+
+    .extras-body, .device-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 18px;
+      display: grid;
+      gap: 11px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .extras-body .inline-status, .device-body .inline-status {
+      margin: 0;
+    }
+
+    .tweak-section, .tweak-sub {
+      display: grid;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid var(--line);
+    }
+
+    .tweak-section h3, .tweak-sub h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 750;
+      color: #f1f7fb;
+    }
+
+    .tweak-sub h3 small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-2);
+    }
+
+    .tweak-desc {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .tweak-desc code {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #99f6e4;
+    }
+
+    .tweak-warning {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+    }
+
+    .tweak-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tweak-row .tweak-btn {
+      flex: 1 1 auto;
+    }
+
+    .tweak-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+      gap: 7px;
+    }
+
+    .tweak-inline {
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .tweak-inline .tweak-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tweak-inline .tweak-btn {
+      flex: 0 0 auto;
+    }
+
+    .tweak-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      color: var(--text);
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .tweak-input:focus {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.1);
+    }
+
+    .tweak-btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.25;
+      text-align: center;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      transition: background 130ms ease, transform 100ms ease;
+    }
+
+    .tweak-btn:active:not(:disabled) {
+      transform: scale(0.98);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .tweak-btn.accent {
+      color: #99f6e4;
+      background: rgba(45, 212, 191, 0.1);
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    .tweak-btn.warn {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.26);
+    }
+
+    .tweak-btn.restore {
+      color: #fde68a;
+      font-weight: 750;
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .tweak-info {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      background: rgba(5, 11, 17, 0.55);
+      border: 1px solid var(--line);
+      word-break: break-word;
+    }
+
+    .anim-chip {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 3px 7px;
+      border-radius: 7px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-family: var(--font);
+      font-size: 11px;
+    }
+
+    .anim-chip strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .res-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .res-inputs span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tweak-exp {
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(251, 191, 36, 0.045);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+
+    .tweak-exp > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      cursor: pointer;
+      list-style: none;
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .tweak-exp > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tweak-exp > summary::after {
+      content: "▾";
+      font-size: 14px;
+      transition: transform 160ms ease;
+    }
+
+    .tweak-exp[open] > summary::after {
+      transform: rotate(180deg);
+    }
+
+    .tweak-exp-body {
+      display: grid;
+      gap: 10px;
+      padding: 0 10px 12px;
+    }
+
     @media (min-width: 520px) {
       .app-shell {
         padding-top: 28px;
@@ -1668,6 +1948,9 @@
             <button type="button" id="btn-tcpip-apps" class="icon-btn accent" aria-label="Activar TCP/IP 5555" title="Activar TCP/IP 5555">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>
             </button>
+            <button type="button" id="btn-device" class="icon-btn" aria-label="Dispositivo" title="Dispositivo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"></circle></svg>
+            </button>
             <button type="button" id="btn-log" class="icon-btn" aria-label="Ver registro de comandos" title="Registro">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
               <span id="log-count" class="log-count hidden">0</span>
@@ -1729,6 +2012,179 @@
       </div>
     </div>
     <div id="log-list" class="log-list"></div>
+  </section>
+
+  <!-- ============ EXTRAS SHEET ============ -->
+  <div id="extras-overlay" class="sheet-overlay hidden"></div>
+  <section id="extras-sheet" class="sheet extras-sheet hidden" aria-label="Extras de la aplicación">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div class="extras-head-info">
+        <h2 id="extras-title">Extras</h2>
+        <span id="extras-pkg" class="extras-pkg"></span>
+      </div>
+      <div class="sheet-head-actions">
+        <button type="button" id="extras-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="extras-body" class="extras-body">
+      <div id="extras-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+
+      <section class="tweak-section">
+        <h3>Compilación forzada</h3>
+        <p class="tweak-desc">Optimiza la app con el filtro <code>speed</code> mediante <code>cmd package compile</code>.</p>
+        <div class="tweak-row">
+          <button type="button" class="tweak-btn accent" data-extra="compile">Compilar con speed</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Ejecución en segundo plano</h3>
+        <p class="tweak-desc">Controla <code>RUN_IN_BACKGROUND</code> y <code>RUN_ANY_IN_BACKGROUND</code> con AppOps.</p>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn warn" data-extra="bg-restrict">Restringir</button>
+          <button type="button" class="tweak-btn accent" data-extra="bg-allow">Permitir</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Red en segundo plano</h3>
+        <p class="tweak-desc">Primero consulta el UID de la app y luego aplica la política de red con <code>cmd netpolicy</code>.</p>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn warn" data-extra="net-restrict">Restringir red</button>
+          <button type="button" class="tweak-btn accent" data-extra="net-allow">Permitir red</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Permisos especiales</h3>
+        <p class="tweak-warning">Aviso: estos permisos son sensibles. Pueden fallar en apps de sistema o no depurables; revisa siempre el resultado en el registro.</p>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn" data-extra="perm-write-secure">WRITE_SECURE_SETTINGS</button>
+          <button type="button" class="tweak-btn" data-extra="perm-dump">DUMP</button>
+          <button type="button" class="tweak-btn" data-extra="perm-overlay">SYSTEM_ALERT_WINDOW</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ DEVICE TWEAKS SHEET ============ -->
+  <div id="device-overlay" class="sheet-overlay hidden"></div>
+  <section id="device-sheet" class="sheet device-sheet hidden" aria-label="Ajustes del dispositivo">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Ajustes del dispositivo</h2>
+      <div class="sheet-head-actions">
+        <button type="button" id="device-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="device-body" class="device-body">
+      <div id="device-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+
+      <section class="tweak-section">
+        <h3>Escala de animaciones</h3>
+        <p class="tweak-desc">Se aplica a <code>window_animation_scale</code>, <code>transition_animation_scale</code> y <code>animator_duration_scale</code>.</p>
+        <div class="tweak-row">
+          <button type="button" id="btn-anim-read" class="tweak-btn">Leer valores actuales</button>
+        </div>
+        <div id="anim-values" class="tweak-info">Toca «Leer valores actuales» para consultar las escalas.</div>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn anim-preset" data-scale="0">0x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="0.25">0.25x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="0.35">0.35x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="0.5">0.5x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="0.75">0.75x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="1">1x</button>
+          <button type="button" class="tweak-btn anim-preset" data-scale="1.5">1.5x</button>
+        </div>
+        <div class="tweak-inline">
+          <input id="anim-custom" class="tweak-input" type="number" inputmode="decimal" min="0" step="0.05" placeholder="Valor personalizado (ej. 0.4)">
+          <button type="button" id="btn-anim-custom" class="tweak-btn accent">Aplicar</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Limpiar caché de todas las apps</h3>
+        <p class="tweak-desc">Ejecuta <code>pm trim-caches 999G</code> y luego actualiza la barra de RAM.</p>
+        <div class="tweak-row">
+          <button type="button" id="btn-trim-cache" class="tweak-btn accent">Limpiar caché</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Modo Doze</h3>
+        <p class="tweak-desc">Fuerza el reposo profundo del dispositivo o sale de él.</p>
+        <div class="tweak-grid">
+          <button type="button" id="btn-doze-on" class="tweak-btn">Activar Doze</button>
+          <button type="button" id="btn-doze-off" class="tweak-btn">Salir de Doze</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>DNS privado</h3>
+        <p class="tweak-desc">Escribe un hostname DNS o elige un proveedor rápido.</p>
+        <div class="tweak-inline">
+          <input id="dns-custom" class="tweak-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hostname DNS (ej. dns.google)">
+          <button type="button" id="btn-dns-custom" class="tweak-btn accent">Aplicar</button>
+        </div>
+        <div class="tweak-grid">
+          <button type="button" id="btn-dns-opportunistic" class="tweak-btn">Automático</button>
+          <button type="button" id="btn-dns-off" class="tweak-btn">Desactivar</button>
+        </div>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn dns-preset" data-dns-host="dns.adguard-dns.com">AdGuard</button>
+          <button type="button" class="tweak-btn dns-preset" data-dns-host="1dot1dot1dot1.cloudflare-dns.com">Cloudflare</button>
+          <button type="button" class="tweak-btn dns-preset" data-dns-host="dns.google">Google</button>
+          <button type="button" class="tweak-btn dns-preset" data-dns-host="dns.quad9.net">Quad9</button>
+        </div>
+      </section>
+
+      <details id="exp-details" class="tweak-exp">
+        <summary>Experimental · usar con cuidado</summary>
+        <div class="tweak-exp-body">
+          <p class="tweak-warning">Opciones avanzadas de pantalla y refresco. Un valor incompatible puede afectar la interfaz o el rendimiento; puedes restaurar los valores originales en cualquier momento.</p>
+
+          <div class="tweak-sub">
+            <h3>Resolución <small>(wm size)</small></h3>
+            <div id="res-info" class="tweak-info">Leyendo resolución…</div>
+            <div id="res-presets" class="tweak-grid"></div>
+            <div class="res-inputs">
+              <input id="res-width" class="tweak-input" type="number" inputmode="numeric" min="100" placeholder="Ancho">
+              <span>×</span>
+              <input id="res-height" class="tweak-input" type="number" inputmode="numeric" min="100" placeholder="Alto">
+            </div>
+            <div class="tweak-row">
+              <button type="button" id="btn-res-apply" class="tweak-btn accent">Aplicar resolución</button>
+              <button type="button" id="btn-res-reset" class="tweak-btn restore">Restaurar original</button>
+            </div>
+          </div>
+
+          <div class="tweak-sub">
+            <h3>DPI / Densidad <small>(wm density)</small></h3>
+            <div id="dpi-info" class="tweak-info">Leyendo densidad…</div>
+            <div class="tweak-inline">
+              <input id="dpi-custom" class="tweak-input" type="number" inputmode="numeric" min="80" max="2000" placeholder="DPI personalizado">
+              <button type="button" id="btn-dpi-apply" class="tweak-btn accent">Aplicar DPI</button>
+            </div>
+            <div class="tweak-row">
+              <button type="button" id="btn-dpi-reset" class="tweak-btn restore">Restaurar original</button>
+            </div>
+          </div>
+
+          <div class="tweak-sub">
+            <h3>Tasa de refresco <small>(Hz)</small></h3>
+            <div class="tweak-grid">
+              <button type="button" class="tweak-btn hz-preset" data-hz="60">60 Hz</button>
+              <button type="button" class="tweak-btn hz-preset" data-hz="90">90 Hz</button>
+              <button type="button" class="tweak-btn hz-preset" data-hz="120">120 Hz</button>
+            </div>
+            <div class="tweak-row">
+              <button type="button" id="btn-hz-reset" class="tweak-btn restore">Restaurar original</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
   </section>
 
   <!-- ============ CONFIRM MODAL ============ -->
@@ -1816,6 +2272,10 @@
       var memBusy = false;
       var memTimer = null;
       var memRefreshTimer = null;
+      var extrasPkg = null;
+      var extrasBusy = false;
+      var deviceBusy = false;
+      var devicePhysicalSize = null;
 
       /* ---------- Connect screen ---------- */
 
@@ -2356,6 +2816,7 @@
                 (isDisabled ? '<span class="badge badge-disabled">Deshabilitada</span>' : '') +
               '</div>' +
             '</div>' +
+            '<button type="button" class="extras-btn" data-action="extras" data-pkg="' + pkg + '" aria-label="Extras de la aplicación">Extras</button>' +
           '</div>' +
           '<div class="app-actions">' +
             sql('enable', 'Activar', SVG.play, isDisabled ? '' : 'disabled') +
@@ -2513,6 +2974,8 @@
       }
 
       function openLog() {
+        closeExtras();
+        closeDevice();
         renderLogs();
         $('log-overlay').classList.remove('hidden');
         $('log-sheet').classList.remove('hidden');
@@ -2552,6 +3015,504 @@
         toastTimer = setTimeout(function () {
           el.className = 'toast hidden';
         }, 2800);
+      }
+
+      /* ---------- Panel status & command sequences ---------- */
+
+      function setPanelStatus(id, msg, type) {
+        var el = $(id);
+        if (!el) return;
+        if (!msg) {
+          el.className = 'inline-status hidden';
+          el.textContent = '';
+          return;
+        }
+        el.className = 'inline-status ' + (type || 'info');
+        el.innerHTML = (type === 'loading' ? '<span class="spinner"></span>' : '') + '<span>' + esc(msg) + '</span>';
+      }
+
+      function setContainerDisabled(id, disabled) {
+        var root = $(id);
+        if (!root) return;
+        var buttons = root.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = disabled;
+      }
+
+      function runSequence(commands) {
+        var results = [];
+        var chain = Promise.resolve();
+        for (var i = 0; i < commands.length; i++) {
+          (function (cmd) {
+            chain = chain.then(function () {
+              return runLogged(cmd).then(function (res) {
+                results.push(res);
+                return res;
+              });
+            });
+          })(commands[i]);
+        }
+        return chain.then(function () {
+          var allOk = true;
+          for (var j = 0; j < results.length; j++) {
+            if (!results[j].ok) allOk = false;
+          }
+          return {
+            ok: allOk,
+            results: results,
+            response: results.length ? results[results.length - 1].response : ''
+          };
+        });
+      }
+
+      /* ---------- Extras menu ---------- */
+
+      function openExtras(pkg) {
+        if (!/^[A-Za-z0-9_.]+$/.test(String(pkg || ''))) {
+          toast('Nombre de paquete inválido', 'err');
+          return;
+        }
+        extrasPkg = pkg;
+        closeLog();
+        closeDevice();
+        var label = prettyPackageName(pkg);
+        for (var i = 0; i < packages.length; i++) {
+          if (packages[i].name === pkg) {
+            label = appDisplayName(packages[i]);
+            break;
+          }
+        }
+        $('extras-title').textContent = 'Extras · ' + label;
+        $('extras-pkg').textContent = pkg;
+        setPanelStatus('extras-status', '', 'info');
+        $('extras-overlay').classList.remove('hidden');
+        $('extras-sheet').classList.remove('hidden');
+      }
+
+      function closeExtras() {
+        $('extras-overlay').classList.add('hidden');
+        $('extras-sheet').classList.add('hidden');
+      }
+
+      function runExtraAction(commands, opts) {
+        if (extrasBusy) return Promise.resolve();
+        opts = opts || {};
+        extrasBusy = true;
+        setContainerDisabled('extras-body', true);
+        setPanelStatus('extras-status', opts.loading || 'Ejecutando comando ADB…', 'loading');
+        return runSequence(commands).then(function (result) {
+          if (result.ok) {
+            toast(opts.success || 'Acción completada', 'ok');
+            setPanelStatus('extras-status', opts.done || 'Acción completada. El resultado está en el registro.', 'success');
+          } else {
+            toast('El comando devolvió un error', 'err');
+            setPanelStatus('extras-status', 'Respuesta: ' + result.response, 'error');
+          }
+          return result;
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('extras-status', normalizeError(err), 'error');
+        }).finally(function () {
+          extrasBusy = false;
+          setContainerDisabled('extras-body', false);
+        });
+      }
+
+      function parseUidFromText(text) {
+        var raw = String(text || '');
+        var m = /(?:^|\s)uid[:=]\s*(\d+)/i.exec(raw);
+        if (m) return m[1];
+        m = /\b(?:userId|appId|uid)=(\d+)/i.exec(raw);
+        if (m) return m[1];
+        return '';
+      }
+
+      function parseListUid(text, pkg) {
+        var lines = String(text || '').split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line.indexOf('package:') !== 0) continue;
+          var rest = line.slice(8);
+          var sp = rest.indexOf(' ');
+          var name = sp === -1 ? rest : rest.slice(0, sp);
+          if (name !== pkg) continue;
+          var m = /\buid:(\d+)/i.exec(line);
+          if (m) return m[1];
+        }
+        return '';
+      }
+
+      function findAppUid(pkg) {
+        return runLogged('pm list packages -U ' + pkg).then(function (res) {
+          var uid = parseListUid(res.response, pkg);
+          if (uid) return uid;
+          return runLogged('dumpsys package ' + pkg).then(function (res2) {
+            return parseUidFromText(res2.response);
+          });
+        });
+      }
+
+      function applyNetpolicy(pkg, restrict) {
+        if (extrasBusy) return;
+        extrasBusy = true;
+        setContainerDisabled('extras-body', true);
+        setPanelStatus('extras-status', 'Consultando UID de ' + pkg + '…', 'loading');
+        findAppUid(pkg).then(function (uid) {
+          if (!uid) {
+            toast('No se pudo obtener el UID de la app', 'err');
+            setPanelStatus('extras-status', 'No se pudo obtener el UID. Revisa el registro para ver la respuesta.', 'error');
+            return;
+          }
+          setPanelStatus('extras-status', 'Aplicando política de red al UID ' + uid + '…', 'loading');
+          var command = restrict
+            ? 'cmd netpolicy add restrict-background-blacklist ' + uid
+            : 'cmd netpolicy remove restrict-background-blacklist ' + uid;
+          return runLogged(command).then(function (res) {
+            if (res.ok) {
+              toast(restrict ? 'Red en segundo plano restringida' : 'Red en segundo plano permitida', 'ok');
+              setPanelStatus('extras-status', 'Política de red aplicada al UID ' + uid + '. Resultado guardado en el registro.', 'success');
+            } else {
+              toast('El comando devolvió un error', 'err');
+              setPanelStatus('extras-status', 'Respuesta: ' + res.response, 'error');
+            }
+          });
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('extras-status', normalizeError(err), 'error');
+        }).finally(function () {
+          extrasBusy = false;
+          setContainerDisabled('extras-body', false);
+        });
+      }
+
+      function handleExtraAction(kind) {
+        if (extrasBusy) return;
+        var pkg = extrasPkg;
+        if (!pkg || !/^[A-Za-z0-9_.]+$/.test(pkg)) {
+          toast('Aplicación inválida', 'err');
+          return;
+        }
+        if (kind === 'compile') {
+          runExtraAction(['cmd package compile -m speed -f ' + pkg], {
+            loading: 'Compilando ' + pkg + ' con speed…',
+            success: 'Compilación forzada completada',
+            done: 'Compilación forzada (speed) completada para ' + pkg + '.'
+          });
+        } else if (kind === 'bg-restrict') {
+          runExtraAction(['cmd appops set ' + pkg + ' RUN_IN_BACKGROUND ignore && cmd appops set ' + pkg + ' RUN_ANY_IN_BACKGROUND ignore'], {
+            loading: 'Restringiendo ejecución en segundo plano…',
+            success: 'Ejecución en segundo plano restringida',
+            done: 'Ejecución en segundo plano restringida para ' + pkg + '.'
+          });
+        } else if (kind === 'bg-allow') {
+          runExtraAction(['cmd appops set ' + pkg + ' RUN_IN_BACKGROUND allow && cmd appops set ' + pkg + ' RUN_ANY_IN_BACKGROUND allow'], {
+            loading: 'Permitiendo ejecución en segundo plano…',
+            success: 'Ejecución en segundo plano permitida',
+            done: 'Ejecución en segundo plano permitida para ' + pkg + '.'
+          });
+        } else if (kind === 'net-restrict') {
+          applyNetpolicy(pkg, true);
+        } else if (kind === 'net-allow') {
+          applyNetpolicy(pkg, false);
+        } else if (kind === 'perm-write-secure') {
+          runExtraAction(['pm grant ' + pkg + ' android.permission.WRITE_SECURE_SETTINGS'], {
+            loading: 'Otorgando WRITE_SECURE_SETTINGS…',
+            success: 'Permiso WRITE_SECURE_SETTINGS procesado',
+            done: 'Resultado de WRITE_SECURE_SETTINGS guardado en el registro.'
+          });
+        } else if (kind === 'perm-dump') {
+          runExtraAction(['pm grant ' + pkg + ' android.permission.DUMP'], {
+            loading: 'Otorgando DUMP…',
+            success: 'Permiso DUMP procesado',
+            done: 'Resultado de DUMP guardado en el registro.'
+          });
+        } else if (kind === 'perm-overlay') {
+          runExtraAction(['cmd appops set ' + pkg + ' SYSTEM_ALERT_WINDOW allow'], {
+            loading: 'Otorgando SYSTEM_ALERT_WINDOW…',
+            success: 'SYSTEM_ALERT_WINDOW procesado',
+            done: 'Resultado de SYSTEM_ALERT_WINDOW guardado en el registro.'
+          });
+        }
+      }
+
+      /* ---------- Device tweaks panel ---------- */
+
+      function openDevice() {
+        closeLog();
+        closeExtras();
+        setPanelStatus('device-status', '', 'info');
+        $('exp-details').open = false;
+        $('device-overlay').classList.remove('hidden');
+        $('device-sheet').classList.remove('hidden');
+        var body = $('device-body');
+        if (body) body.scrollTop = 0;
+        $('res-info').textContent = 'Leyendo resolución…';
+        $('res-presets').innerHTML = '';
+        $('dpi-info').textContent = 'Leyendo densidad…';
+        refreshResolutionInfo();
+        refreshDensityInfo();
+      }
+
+      function closeDevice() {
+        $('device-overlay').classList.add('hidden');
+        $('device-sheet').classList.add('hidden');
+      }
+
+      function roundEven(value) {
+        var n = Math.round(Number(value) / 2) * 2;
+        return n < 2 ? 2 : n;
+      }
+
+      function renderResolutionPresets(physical) {
+        var wrap = $('res-presets');
+        if (!physical) {
+          wrap.innerHTML = '<span class="tweak-desc">No se pudo detectar la resolución física.</span>';
+          return;
+        }
+        var pcts = [75, 85, 90];
+        var html = '';
+        for (var i = 0; i < pcts.length; i++) {
+          var rw = roundEven(physical.w * pcts[i] / 100);
+          var rh = roundEven(physical.h * pcts[i] / 100);
+          html += '<button type="button" class="tweak-btn res-preset" data-res-w="' + rw + '" data-res-h="' + rh + '">' +
+            pcts[i] + '% · ' + rw + '×' + rh + '</button>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      function refreshResolutionInfo() {
+        return runLogged('wm size').then(function (res) {
+          var text = res.response || '';
+          var phys = null;
+          var over = null;
+          var m = /Physical size:\s*(\d+)x(\d+)/i.exec(text);
+          if (m) phys = { w: parseInt(m[1], 10), h: parseInt(m[2], 10) };
+          m = /Override size:\s*(\d+)x(\d+)/i.exec(text);
+          if (m) over = { w: parseInt(m[1], 10), h: parseInt(m[2], 10) };
+          devicePhysicalSize = phys;
+          var info = $('res-info');
+          if (!phys && !over) {
+            info.textContent = text || 'No se pudo leer la resolución.';
+            $('res-presets').innerHTML = '';
+            return;
+          }
+          var cur = over || phys;
+          var parts = [];
+          if (cur) parts.push('Actual: ' + cur.w + '×' + cur.h + (over ? ' (personalizada)' : ' (física)'));
+          if (phys) parts.push('Física: ' + phys.w + '×' + phys.h);
+          info.textContent = parts.join(' · ');
+          renderResolutionPresets(phys);
+        }).catch(function (err) {
+          $('res-info').textContent = normalizeError(err);
+          $('res-presets').innerHTML = '';
+        });
+      }
+
+      function refreshDensityInfo() {
+        return runLogged('wm density').then(function (res) {
+          var text = res.response || '';
+          var physMatch = /Physical density:\s*(\d+)/i.exec(text);
+          var overMatch = /Override density:\s*(\d+)/i.exec(text);
+          var phys = physMatch ? parseInt(physMatch[1], 10) : null;
+          var over = overMatch ? parseInt(overMatch[1], 10) : null;
+          var cur = over != null ? over : phys;
+          var info = $('dpi-info');
+          if (cur == null) {
+            info.textContent = text || 'No se pudo leer la densidad.';
+            return;
+          }
+          var msg = 'Actual: ' + cur + ' dpi' + (over != null ? ' (personalizada)' : ' (física)');
+          if (phys != null) msg += ' · Física: ' + phys + ' dpi';
+          info.textContent = msg;
+          $('dpi-custom').placeholder = 'DPI personalizado (actual ' + cur + ')';
+        }).catch(function (err) {
+          $('dpi-info').textContent = normalizeError(err);
+        });
+      }
+
+      function runDeviceAction(commands, opts) {
+        if (deviceBusy) {
+          toast('Espera a que termine la acción actual', '');
+          return Promise.resolve();
+        }
+        opts = opts || {};
+        deviceBusy = true;
+        setContainerDisabled('device-body', true);
+        setPanelStatus('device-status', opts.loading || 'Ejecutando comando ADB…', 'loading');
+        return runSequence(commands).then(function (result) {
+          if (result.ok) {
+            if (opts.success) toast(opts.success, 'ok');
+            setPanelStatus('device-status', opts.done || 'Acción completada. Resultado guardado en el registro.', 'success');
+          } else {
+            toast('El comando devolvió un error', 'err');
+            setPanelStatus('device-status', 'Respuesta: ' + result.response, 'error');
+          }
+          if (opts.after) return opts.after(result);
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('device-status', normalizeError(err), 'error');
+        }).finally(function () {
+          deviceBusy = false;
+          setContainerDisabled('device-body', false);
+        });
+      }
+
+      function readAnimationValues() {
+        if (deviceBusy) return;
+        deviceBusy = true;
+        setContainerDisabled('device-body', true);
+        setPanelStatus('device-status', 'Leyendo escalas de animación…', 'loading');
+        var keys = ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'];
+        var labels = ['Ventana', 'Transiciones', 'Animador'];
+        var cmds = [];
+        for (var i = 0; i < keys.length; i++) cmds.push('settings get global ' + keys[i]);
+        runSequence(cmds).then(function (result) {
+          var html = '';
+          for (var j = 0; j < labels.length; j++) {
+            var val = result.results[j] ? String(result.results[j].response || '').trim() : '';
+            if (!val || val === '(sin salida)') val = '—';
+            if (val === 'null') val = 'predeterminado';
+            html += '<span class="anim-chip"><strong>' + labels[j] + ':</strong> ' + esc(val) + '</span>';
+          }
+          $('anim-values').innerHTML = html;
+          setPanelStatus('device-status', '', 'info');
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('device-status', normalizeError(err), 'error');
+        }).finally(function () {
+          deviceBusy = false;
+          setContainerDisabled('device-body', false);
+        });
+      }
+
+      function applyAnimationScale(raw) {
+        var value = String(raw == null ? '' : raw).trim().replace(',', '.');
+        if (!/^\d+(\.\d+)?$/.test(value)) {
+          toast('Escala de animación inválida', 'err');
+          return;
+        }
+        var n = parseFloat(value);
+        if (!isFinite(n) || n < 0 || n > 10) {
+          toast('La escala debe estar entre 0 y 10', 'err');
+          return;
+        }
+        var v = String(n);
+        runDeviceAction([
+          'settings put global window_animation_scale ' + v,
+          'settings put global transition_animation_scale ' + v,
+          'settings put global animator_duration_scale ' + v
+        ], {
+          loading: 'Aplicando escala ' + v + 'x…',
+          success: 'Escala de animación aplicada: ' + v + 'x',
+          done: 'Escala ' + v + 'x aplicada a ventana, transiciones y animador.'
+        });
+      }
+
+      function applyDnsMode(mode) {
+        runDeviceAction(['settings put global private_dns_mode ' + mode], {
+          loading: 'Configurando DNS privado (' + mode + ')…',
+          success: mode === 'off' ? 'DNS privado desactivado' : 'DNS privado automático',
+          done: 'Modo de DNS privado aplicado: ' + mode + '.'
+        });
+      }
+
+      function applyDnsHost(rawHost) {
+        var host = String(rawHost == null ? '' : rawHost).trim();
+        if (!host || !/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(host) || host.indexOf('..') !== -1) {
+          toast('Hostname DNS inválido', 'err');
+          return;
+        }
+        $('dns-custom').value = host;
+        runDeviceAction([
+          'settings put global private_dns_mode hostname',
+          'settings put global private_dns_specifier ' + host
+        ], {
+          loading: 'Aplicando DNS privado ' + host + '…',
+          success: 'DNS privado: ' + host,
+          done: 'DNS privado configurado con ' + host + '.'
+        });
+      }
+
+      function applyResolution(width, height) {
+        var rawW = String(width == null ? '' : width).trim();
+        var rawH = String(height == null ? '' : height).trim();
+        if (!/^\d+$/.test(rawW) || !/^\d+$/.test(rawH)) {
+          toast('Ingresa ancho y alto válidos', 'err');
+          return;
+        }
+        var w = parseInt(rawW, 10);
+        var h = parseInt(rawH, 10);
+        if (w < 100 || h < 100 || w > 10000 || h > 10000) {
+          toast('Resolución fuera de rango (100-10000)', 'err');
+          return;
+        }
+        runDeviceAction(['wm size ' + w + 'x' + h], {
+          loading: 'Aplicando resolución ' + w + '×' + h + '…',
+          success: 'Resolución aplicada',
+          done: 'Resolución aplicada: ' + w + '×' + h + '.',
+          after: function () { return refreshResolutionInfo(); }
+        });
+      }
+
+      function resetResolution() {
+        runDeviceAction(['wm size reset'], {
+          loading: 'Restaurando resolución original…',
+          success: 'Resolución restaurada',
+          done: 'Resolución original restaurada.',
+          after: function () { return refreshResolutionInfo(); }
+        });
+      }
+
+      function applyDensity(raw) {
+        var s = String(raw == null ? '' : raw).trim();
+        if (!/^\d+$/.test(s)) {
+          toast('Ingresa un DPI válido', 'err');
+          return;
+        }
+        var dpi = parseInt(s, 10);
+        if (dpi < 80 || dpi > 2000) {
+          toast('DPI fuera de rango (80-2000)', 'err');
+          return;
+        }
+        runDeviceAction(['wm density ' + dpi], {
+          loading: 'Aplicando densidad ' + dpi + ' dpi…',
+          success: 'Densidad aplicada',
+          done: 'Densidad aplicada: ' + dpi + ' dpi.',
+          after: function () { return refreshDensityInfo(); }
+        });
+      }
+
+      function resetDensity() {
+        runDeviceAction(['wm density reset'], {
+          loading: 'Restaurando densidad original…',
+          success: 'Densidad restaurada',
+          done: 'Densidad original restaurada.',
+          after: function () { return refreshDensityInfo(); }
+        });
+      }
+
+      function applyRefreshRate(hz) {
+        var value = parseInt(hz, 10);
+        if (!value || value < 1 || value > 500) return;
+        var v = value + '.0';
+        runDeviceAction([
+          'settings put system min_refresh_rate ' + v,
+          'settings put system peak_refresh_rate ' + v
+        ], {
+          loading: 'Configurando tasa de refresco a ' + value + ' Hz…',
+          success: 'Tasa de refresco aplicada: ' + value + ' Hz',
+          done: 'Tasa de refresco aplicada: ' + value + ' Hz.'
+        });
+      }
+
+      function resetRefreshRate() {
+        runDeviceAction([
+          'settings delete system min_refresh_rate',
+          'settings delete system peak_refresh_rate'
+        ], {
+          loading: 'Restaurando tasa de refresco…',
+          success: 'Tasa de refresco restaurada',
+          done: 'Tasa de refresco original restaurada.'
+        });
       }
 
       /* ---------- App actions ---------- */
@@ -2844,7 +3805,94 @@
           searchPackage(pkg);
           return;
         }
+        if (action === 'extras') {
+          openExtras(pkg);
+          return;
+        }
         handleAppAction(action, pkg);
+      });
+
+      $('btn-device').addEventListener('click', openDevice);
+      $('device-close').addEventListener('click', closeDevice);
+      $('device-overlay').addEventListener('click', closeDevice);
+      $('extras-close').addEventListener('click', closeExtras);
+      $('extras-overlay').addEventListener('click', closeExtras);
+
+      $('extras-body').addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('button[data-extra]') : null;
+        if (!btn || btn.disabled) return;
+        handleExtraAction(btn.getAttribute('data-extra'));
+      });
+
+      $('device-body').addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('button') : null;
+        if (!btn || btn.disabled) return;
+        if (btn.classList.contains('anim-preset')) {
+          applyAnimationScale(btn.getAttribute('data-scale'));
+          return;
+        }
+        if (btn.classList.contains('dns-preset')) {
+          applyDnsHost(btn.getAttribute('data-dns-host'));
+          return;
+        }
+        if (btn.classList.contains('res-preset')) {
+          var rw = btn.getAttribute('data-res-w');
+          var rh = btn.getAttribute('data-res-h');
+          if (rw && rh) {
+            $('res-width').value = rw;
+            $('res-height').value = rh;
+            applyResolution(rw, rh);
+          }
+          return;
+        }
+        if (btn.classList.contains('hz-preset')) {
+          applyRefreshRate(btn.getAttribute('data-hz'));
+          return;
+        }
+        var id = btn.id;
+        if (id === 'btn-anim-read') {
+          readAnimationValues();
+        } else if (id === 'btn-anim-custom') {
+          applyAnimationScale($('anim-custom').value);
+        } else if (id === 'btn-trim-cache') {
+          runDeviceAction(['pm trim-caches 999G'], {
+            loading: 'Limpiando caché de todas las apps…',
+            success: 'Caché liberada',
+            done: 'Caché de apps recortada con pm trim-caches 999G.',
+            after: function () {
+              refreshMemory();
+              scheduleMemoryRefresh(400);
+            }
+          });
+        } else if (id === 'btn-doze-on') {
+          runDeviceAction(['dumpsys deviceidle force-idle'], {
+            loading: 'Activando Doze…',
+            success: 'Doze activado',
+            done: 'Se solicitó entrar en modo Doze.'
+          });
+        } else if (id === 'btn-doze-off') {
+          runDeviceAction(['dumpsys deviceidle unforce'], {
+            loading: 'Saliendo de Doze…',
+            success: 'Doze desactivado',
+            done: 'Se solicitó salir del modo Doze.'
+          });
+        } else if (id === 'btn-dns-custom') {
+          applyDnsHost($('dns-custom').value);
+        } else if (id === 'btn-dns-opportunistic') {
+          applyDnsMode('opportunistic');
+        } else if (id === 'btn-dns-off') {
+          applyDnsMode('off');
+        } else if (id === 'btn-res-apply') {
+          applyResolution($('res-width').value, $('res-height').value);
+        } else if (id === 'btn-res-reset') {
+          resetResolution();
+        } else if (id === 'btn-dpi-apply') {
+          applyDensity($('dpi-custom').value);
+        } else if (id === 'btn-dpi-reset') {
+          resetDensity();
+        } else if (id === 'btn-hz-reset') {
+          resetRefreshRate();
+        }
       });
 
       $('btn-disconnect').addEventListener('click', function () {
@@ -2886,6 +3934,8 @@
         if (ev.key === 'Escape') {
           if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
           else if (!$('log-sheet').classList.contains('hidden')) closeLog();
+          else if (!$('device-sheet').classList.contains('hidden')) closeDevice();
+          else if (!$('extras-sheet').classList.contains('hidden')) closeExtras();
         }
       });
 
