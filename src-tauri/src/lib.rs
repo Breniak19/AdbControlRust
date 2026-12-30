@@ -39,6 +39,14 @@ struct ConnectedInfo {
 }
 
 #[derive(Serialize, Clone, Debug)]
+struct MemoryInfo {
+    total_mb: f64,
+    used_mb: f64,
+    available_mb: f64,
+    percent: f64,
+}
+
+#[derive(Serialize, Clone, Debug)]
 struct PairOutcome {
     guid: String,
     connected: bool,
@@ -670,6 +678,52 @@ fn normalize_host(host: &str) -> String {
     } else {
         trimmed.to_string()
     }
+}
+
+fn parse_meminfo(output: &str) -> Result<MemoryInfo, String> {
+    let mut total_kb: Option<f64> = None;
+    let mut available_kb: Option<f64> = None;
+    let mut free_kb = 0.0f64;
+    let mut buffers_kb = 0.0f64;
+    let mut cached_kb = 0.0f64;
+    for line in output.lines() {
+        let mut parts = line.split_whitespace();
+        let key = match parts.next() {
+            Some(key) => key,
+            None => continue,
+        };
+        let value = match parts.next().and_then(|v| v.parse::<f64>().ok()) {
+            Some(value) => value,
+            None => continue,
+        };
+        match key {
+            "MemTotal:" => total_kb = Some(value),
+            "MemAvailable:" => available_kb = Some(value),
+            "MemFree:" => free_kb = value,
+            "Buffers:" => buffers_kb = value,
+            "Cached:" => cached_kb = value,
+            _ => {}
+        }
+    }
+    let total_kb = total_kb.ok_or_else(|| "No se encontró MemTotal en /proc/meminfo".to_string())?;
+    if total_kb <= 0.0 {
+        return Err("Valor de MemTotal inválido en /proc/meminfo".to_string());
+    }
+    let available_kb = available_kb
+        .unwrap_or(free_kb + buffers_kb + cached_kb)
+        .clamp(0.0, total_kb);
+    let used_kb = (total_kb - available_kb).max(0.0);
+    let round1 = |value: f64| (value * 10.0).round() / 10.0;
+    let total_mb = round1(total_kb / 1024.0);
+    let used_mb = round1(used_kb / 1024.0);
+    let available_mb = round1(available_kb / 1024.0);
+    let percent = round1((used_kb / total_kb) * 100.0);
+    Ok(MemoryInfo {
+        total_mb,
+        used_mb,
+        available_mb,
+        percent,
+    })
 }
 
 fn parse_packages(output: &str) -> Vec<String> {
@@ -1353,6 +1407,13 @@ async fn adb_open_url(state: State<'_, AppState>, url: String) -> Result<(), Str
 }
 
 #[tauri::command]
+async fn get_memory_info(state: State<'_, AppState>) -> Result<MemoryInfo, String> {
+    let mut core = state.core.lock().await;
+    let output = core.shell_output("cat /proc/meminfo").await?;
+    parse_meminfo(&output)
+}
+
+#[tauri::command]
 async fn adb_discover(state: State<'_, AppState>) -> Result<DiscoveryResult, String> {
     discover_with_permissions(&state).await
 }
@@ -1504,6 +1565,7 @@ pub fn run() {
             adb_list_packages,
             adb_local_apps,
             adb_open_url,
+            get_memory_info,
             adb_discover,
             adb_start_notification,
             adb_stop_notification,

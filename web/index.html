@@ -637,6 +637,91 @@
       align-items: center;
     }
 
+    .mem-bar {
+      margin-top: 10px;
+      padding: 8px 10px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .mem-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mem-text {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mem-refresh {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .mem-refresh svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .mem-refresh.is-loading svg {
+      animation: spin 750ms linear infinite;
+    }
+
+    .mem-track {
+      height: 4px;
+      margin-top: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .mem-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--ok);
+      transition: width 300ms ease, background 300ms ease;
+    }
+
+    .mem-fill.warn {
+      background: var(--warn);
+    }
+
+    .mem-fill.danger {
+      background: var(--danger);
+    }
+
+    .credit {
+      margin: 22px 0 6px;
+      text-align: center;
+    }
+
+    .credit-link {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: var(--muted-2);
+      letter-spacing: 0.02em;
+    }
+
+    .credit-link:active {
+      color: var(--accent);
+    }
+
     .search-wrap {
       position: relative;
       flex: 1;
@@ -1612,10 +1697,24 @@
         </div>
       </div>
 
+      <div id="mem-bar" class="mem-bar hidden" title="Tocar para actualizar la RAM">
+        <div class="mem-top">
+          <span id="mem-text" class="mem-text" aria-live="polite">RAM: —</span>
+          <button type="button" id="mem-refresh" class="mem-refresh" aria-label="Actualizar uso de RAM" title="Actualizar RAM">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"></path><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"></path><path d="M21 3v5h-5"></path><path d="M3 21v-5h5"></path></svg>
+          </button>
+        </div>
+        <div class="mem-track"><div id="mem-fill" class="mem-fill"></div></div>
+      </div>
+
       <div id="apps-status" class="inline-status hidden" role="status" aria-live="polite"></div>
       <div id="apps-list" class="apps-list"></div>
       <div id="apps-empty" class="empty hidden"></div>
     </section>
+
+    <footer class="credit">
+      <button type="button" id="btn-credit" class="credit-link">Creado por Breniak19</button>
+    </footer>
   </div>
 
   <!-- ============ LOG SHEET ============ -->
@@ -1714,6 +1813,9 @@
       var notifyActive = false;
       var notifyBusy = false;
       var tcpipBusy = false;
+      var memBusy = false;
+      var memTimer = null;
+      var memRefreshTimer = null;
 
       /* ---------- Connect screen ---------- */
 
@@ -1897,9 +1999,68 @@
         });
       }
 
+      function updateMemoryUi(info) {
+        if (!info || typeof info.total_mb !== 'number') return;
+        var bar = $('mem-bar');
+        bar.classList.remove('hidden');
+        var pct = Math.max(0, Math.min(100, Number(info.percent) || 0));
+        var usedGb = ((Number(info.used_mb) || 0) / 1024).toFixed(1);
+        var totalGb = (Number(info.total_mb) / 1024).toFixed(1);
+        $('mem-text').textContent = 'RAM: ' + usedGb + ' / ' + totalGb + ' GB (' + Math.round(pct) + '%)';
+        var fill = $('mem-fill');
+        fill.style.width = pct.toFixed(0) + '%';
+        fill.className = 'mem-fill' + (pct > 85 ? ' danger' : pct >= 65 ? ' warn' : '');
+      }
+
+      function refreshMemory() {
+        if (memBusy) return;
+        if (!currentDevice || $('apps-view').classList.contains('hidden')) return;
+        memBusy = true;
+        var btn = $('mem-refresh');
+        if (btn) btn.classList.add('is-loading');
+        invoke('get_memory_info', {}).then(function (info) {
+          updateMemoryUi(info);
+        }).catch(function () {
+          /* silencioso para no interrumpir la lista */
+        }).then(function () {
+          memBusy = false;
+          if (btn) btn.classList.remove('is-loading');
+        });
+      }
+
+      function scheduleMemoryRefresh(delay) {
+        if (memRefreshTimer) clearTimeout(memRefreshTimer);
+        memRefreshTimer = setTimeout(function () {
+          memRefreshTimer = null;
+          refreshMemory();
+        }, delay == null ? 1000 : delay);
+      }
+
+      function startMemoryPolling() {
+        if (memTimer) clearInterval(memTimer);
+        memTimer = setInterval(function () {
+          if (currentDevice && !$('apps-view').classList.contains('hidden')) {
+            refreshMemory();
+          }
+        }, 8000);
+      }
+
+      function stopMemoryPolling() {
+        if (memTimer) {
+          clearInterval(memTimer);
+          memTimer = null;
+        }
+        if (memRefreshTimer) {
+          clearTimeout(memRefreshTimer);
+          memRefreshTimer = null;
+        }
+      }
+
       function showConnectScreen() {
         closeLog();
         closeConfirm(false);
+        stopMemoryPolling();
+        $('mem-bar').classList.add('hidden');
         $('apps-view').classList.add('hidden');
         $('connect-view').classList.remove('hidden');
         $('btn-tcpip').classList.add('hidden');
@@ -2295,8 +2456,11 @@
         }
         packages = [];
         updateCounts();
+        $('mem-bar').classList.add('hidden');
         showAppsStatus('', 'info');
         window.scrollTo(0, 0);
+        startMemoryPolling();
+        refreshMemory();
         refreshPackages(true);
       }
 
@@ -2470,6 +2634,7 @@
           }).finally(function () {
             actionBusy = false;
             document.body.classList.remove('action-busy');
+            scheduleMemoryRefresh(1000);
           });
         });
       }
@@ -2690,6 +2855,17 @@
         actionBusy = false;
         showConnectScreen();
         showConnectStatus('', 'info');
+      });
+
+      $('mem-bar').addEventListener('click', function () {
+        refreshMemory();
+      });
+      $('mem-refresh').addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        refreshMemory();
+      });
+      $('btn-credit').addEventListener('click', function () {
+        invoke('adb_open_url', { url: 'https://github.com/Breniak19' }).catch(function () {});
       });
 
       $('btn-log').addEventListener('click', openLog);
