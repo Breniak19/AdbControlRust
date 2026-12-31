@@ -1775,6 +1775,22 @@
       border-color: rgba(251, 191, 36, 0.45);
     }
 
+    .tweak-btn.danger {
+      color: #fecaca;
+      font-weight: 750;
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .restore-card {
+      border-color: rgba(248, 113, 113, 0.34);
+      background: rgba(248, 113, 113, 0.05);
+    }
+
+    .restore-progress {
+      white-space: pre-wrap;
+    }
+
     .tweak-info {
       padding: 8px 10px;
       border-radius: 10px;
@@ -2340,6 +2356,16 @@
           </div>
         </div>
       </details>
+
+      <section class="tweak-section restore-card">
+        <h3>Restaurar dispositivo</h3>
+        <p class="tweak-desc">Devuelve a sus valores por defecto los ajustes de animaciones, pantalla, DNS, Doze, rendimiento, procesos y MSAA. También reinstala las apps de sistema desinstaladas para el usuario 0 y reactiva las apps deshabilitadas (de sistema y usuario). No reinstala apps de usuario desinstaladas.</p>
+        <p class="tweak-desc">Se pedirá confirmación antes de ejecutar cualquier cambio.</p>
+        <div class="tweak-row">
+          <button type="button" id="btn-restore-device" class="tweak-btn danger">Restaurar dispositivo</button>
+        </div>
+        <div id="restore-progress" class="tweak-info restore-progress">Sin ejecutar.</div>
+      </section>
     </div>
   </section>
 
@@ -2372,6 +2398,22 @@
       </section>
     </div>
   </section>
+
+  <!-- ============ RESTORE CONFIRM MODAL ============ -->
+  <div id="restore-confirm-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restore-confirm-title">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <h2 id="restore-confirm-title">¿Restaurar dispositivo?</h2>
+      <p>Se restaurarán los ajustes del sistema a sus valores por defecto, se reinstalarán las apps de sistema desinstaladas para el usuario 0 y se reactivarán las apps deshabilitadas. No se reinstalarán apps de usuario desinstaladas.</p>
+      <p class="tweak-warning">Esta acción ejecutará varios comandos ADB y puede tardar. Revisa el progreso y el registro.</p>
+      <div class="modal-actions">
+        <button type="button" id="restore-confirm-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="restore-confirm-ok" class="btn btn-danger">Restaurar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ============ CONFIRM MODAL ============ -->
   <div id="confirm-overlay" class="modal-overlay hidden">
@@ -2463,6 +2505,7 @@
       var deviceBusy = false;
       var statusBusy = false;
       var thermalBusy = false;
+      var restoreBusy = false;
       var devicePhysicalSize = null;
 
       /* ---------- Connect screen ---------- */
@@ -3538,6 +3581,7 @@
         $('res-presets').innerHTML = '';
         $('dpi-info').textContent = 'Leyendo densidad…';
         $('process-limit-info').textContent = 'Toca «Ver actual» para consultar el límite vigente.';
+        if (!restoreBusy) $('restore-progress').textContent = 'Sin ejecutar.';
         refreshResolutionInfo();
         refreshDensityInfo();
       }
@@ -3901,6 +3945,164 @@
           success: 'Límite de procesos restaurado',
           done: 'Límite de procesos restaurado al valor predeterminado.',
           after: function () { return fetchProcessLimitInfo(); }
+        });
+      }
+
+      /* ---------- Device restore ---------- */
+
+      function openRestoreConfirm() {
+        if (restoreBusy) return;
+        $('restore-confirm-overlay').classList.remove('hidden');
+      }
+
+      function closeRestoreConfirm() {
+        $('restore-confirm-overlay').classList.add('hidden');
+      }
+
+      function parsePackageList(text) {
+        var out = [];
+        var seen = {};
+        var lines = String(text || '').split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (line.indexOf('package:') !== 0) continue;
+          var rest = line.slice(8).trim();
+          var name = rest.split(/\s+/)[0] || '';
+          if (!name || !/^[A-Za-z0-9_.]+$/.test(name)) continue;
+          if (seen[name]) continue;
+          seen[name] = true;
+          out.push(name);
+        }
+        return out;
+      }
+
+      function runSequentialItems(items, onItem) {
+        var index = 0;
+        function next() {
+          if (index >= items.length) return Promise.resolve();
+          var item = items[index];
+          var current = index;
+          index++;
+          return Promise.resolve(onItem(item, current)).then(next);
+        }
+        return next();
+      }
+
+      function performDeviceRestore() {
+        if (restoreBusy) return;
+        restoreBusy = true;
+        deviceBusy = true;
+        setContainerDisabled('device-body', true);
+        var progress = $('restore-progress');
+        function updateProgress(text) {
+          progress.textContent = text;
+          setPanelStatus('device-status', text, 'loading');
+        }
+        updateProgress('Iniciando restauración del dispositivo…');
+
+        var settingsCommands = [
+          'settings put global window_animation_scale 1.0',
+          'settings put global transition_animation_scale 1.0',
+          'settings put global animator_duration_scale 1.0',
+          'wm size reset',
+          'wm density reset',
+          'settings delete system min_refresh_rate',
+          'settings delete system peak_refresh_rate',
+          'settings put global private_dns_mode opportunistic',
+          'settings delete global private_dns_specifier',
+          'dumpsys deviceidle unforce',
+          'cmd power set-fixed-performance-mode-enabled false',
+          'settings delete global activity_manager_constants',
+          'setprop debug.egl.force_msaa 0'
+        ];
+        var restored = 0;
+        var reinstalled = 0;
+        var enabled = 0;
+        var errors = 0;
+        var missingSystem = [];
+        var disabledApps = [];
+
+        var chain = runSequentialItems(settingsCommands, function (cmd, i) {
+          updateProgress('Restaurando ajustes (' + (i + 1) + '/' + settingsCommands.length + '): ' + cmd);
+          return runLogged(cmd).then(function (res) {
+            if (res.ok) restored++;
+            else errors++;
+          });
+        });
+
+        chain = chain.then(function () {
+          updateProgress('Consultando apps de sistema instaladas y desinstaladas…');
+          return runLogged('pm list packages -s -u').then(function (allRes) {
+            return runLogged('pm list packages -s').then(function (installedRes) {
+              var allSystem = parsePackageList(allRes.response);
+              var installedSystem = parsePackageList(installedRes.response);
+              var installedMap = {};
+              for (var i = 0; i < installedSystem.length; i++) installedMap[installedSystem[i]] = true;
+              for (var j = 0; j < allSystem.length; j++) {
+                if (!installedMap[allSystem[j]]) missingSystem.push(allSystem[j]);
+              }
+            });
+          });
+        });
+
+        chain = chain.then(function () {
+          if (!missingSystem.length) return null;
+          return runSequentialItems(missingSystem, function (pkg, i) {
+            updateProgress('Reinstalando apps de sistema (' + (i + 1) + '/' + missingSystem.length + '): ' + pkg);
+            return runLogged('cmd package install-existing ' + pkg).then(function (res) {
+              if (res.ok) reinstalled++;
+              else errors++;
+            });
+          });
+        });
+
+        chain = chain.then(function () {
+          updateProgress('Consultando apps deshabilitadas…');
+          return runLogged('pm list packages -d').then(function (res) {
+            disabledApps = parsePackageList(res.response);
+          });
+        });
+
+        chain = chain.then(function () {
+          if (!disabledApps.length) return null;
+          return runSequentialItems(disabledApps, function (pkg, i) {
+            updateProgress('Reactivando apps (' + (i + 1) + '/' + disabledApps.length + '): ' + pkg);
+            return runLogged('pm enable ' + pkg).then(function (res) {
+              if (res.ok) enabled++;
+              else errors++;
+            });
+          });
+        });
+
+        chain.then(function () {
+          var summaryLines = [
+            'Restauración completada.',
+            'Ajustes restaurados: ' + restored + '/' + settingsCommands.length,
+            'Apps de sistema reinstaladas: ' + reinstalled,
+            'Apps reactivadas: ' + enabled
+          ];
+          if (errors) summaryLines.push('Incidencias: ' + errors);
+          summaryLines.push('Si cambiaste el motor gráfico (Skia Vulkan/OpenGL), reinicia el teléfono para volver al renderer de fábrica.');
+          progress.textContent = summaryLines.join('\n');
+          setPanelStatus(
+            'device-status',
+            'Restauración completada: ' + restored + '/' + settingsCommands.length + ' ajustes, ' +
+              reinstalled + ' apps de sistema reinstaladas, ' + enabled + ' apps reactivadas.',
+            errors ? 'error' : 'success'
+          );
+          toast(errors ? 'Restauración completada con incidencias' : 'Dispositivo restaurado', errors ? 'err' : 'ok');
+          refreshPackages(true);
+          refreshMemory();
+          scheduleMemoryRefresh(400);
+        }).catch(function (err) {
+          var msg = normalizeError(err);
+          progress.textContent = 'Error durante la restauración: ' + msg;
+          setPanelStatus('device-status', msg, 'error');
+          toast(msg, 'err');
+        }).finally(function () {
+          restoreBusy = false;
+          deviceBusy = false;
+          setContainerDisabled('device-body', false);
         });
       }
 
@@ -4605,7 +4807,18 @@
           applyProcessLimit($('procs-custom').value);
         } else if (id === 'btn-procs-reset') {
           resetProcessLimit();
+        } else if (id === 'btn-restore-device') {
+          openRestoreConfirm();
         }
+      });
+
+      $('restore-confirm-cancel').addEventListener('click', closeRestoreConfirm);
+      $('restore-confirm-ok').addEventListener('click', function () {
+        closeRestoreConfirm();
+        performDeviceRestore();
+      });
+      $('restore-confirm-overlay').addEventListener('click', function (ev) {
+        if (ev.target === $('restore-confirm-overlay')) closeRestoreConfirm();
       });
 
       $('btn-disconnect').addEventListener('click', function () {
@@ -4645,7 +4858,8 @@
 
       document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape') {
-          if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
+          if (!$('restore-confirm-overlay').classList.contains('hidden')) closeRestoreConfirm();
+          else if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
           else if (!$('log-sheet').classList.contains('hidden')) closeLog();
           else if (!$('status-sheet').classList.contains('hidden')) closeStatus();
           else if (!$('device-sheet').classList.contains('hidden')) closeDevice();
