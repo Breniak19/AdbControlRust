@@ -512,9 +512,10 @@
 
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px 10px;
       margin-bottom: 11px;
     }
 
@@ -578,6 +579,7 @@
       align-items: center;
       gap: 6px;
       flex: 0 0 auto;
+      margin-left: auto;
     }
 
     .icon-btn {
@@ -601,6 +603,21 @@
     .icon-btn:active {
       background: var(--panel-3);
       color: var(--text);
+    }
+
+    .presets-btn {
+      width: auto;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 750;
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .presets-btn:active {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.16);
     }
 
     .icon-btn.danger {
@@ -1552,7 +1569,15 @@
       }
     }
 
-    .extras-body, .device-body, .status-body {
+    .presets-sheet {
+      height: 85vh;
+      height: 85dvh;
+      max-height: 85vh;
+      max-height: 85dvh;
+      overflow: visible;
+    }
+
+    .extras-body, .device-body, .status-body, .presets-body {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
@@ -1563,12 +1588,202 @@
       overflow-x: hidden;
       overscroll-behavior: contain;
       padding: 12px 14px 72px;
+      padding-bottom: 72px;
       gap: 11px;
       -webkit-overflow-scrolling: touch;
     }
 
-    .extras-body > *, .device-body > *, .status-body > * {
+    .extras-body > *, .device-body > *, .status-body > *, .presets-body > * {
       flex: 0 0 auto;
+    }
+
+    .presets-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .presets-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .presets-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .presets-empty {
+      padding: 16px 10px;
+      text-align: center;
+      color: var(--muted-2);
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    .preset-card {
+      display: grid;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(5, 11, 17, 0.45);
+      border: 1px solid var(--line);
+    }
+
+    .preset-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .preset-card-info {
+      min-width: 0;
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 750;
+      color: #f1f7fb;
+      word-break: break-word;
+    }
+
+    .preset-counts {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .preset-date {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--muted-2);
+    }
+
+    .preset-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .preset-actions .tweak-btn {
+      flex: 1 1 auto;
+    }
+
+    .preset-apply-btn {
+      flex: 2 1 auto;
+    }
+
+    .presets-transfer {
+      display: grid;
+      gap: 8px;
+    }
+
+    .preset-json {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      padding: 10px;
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--bg-2);
+      border: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .preset-json:focus {
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.1);
+    }
+
+    .preset-preview-modal {
+      max-height: 85vh;
+      max-height: 85dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .preset-preview-summary {
+      display: grid;
+      gap: 7px;
+      margin: 0 0 12px;
+    }
+
+    .preset-preview-line {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      border: 1px solid var(--line);
+    }
+
+    .preset-preview-line.ok {
+      color: #bbf7d0;
+      background: rgba(52, 211, 153, 0.07);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .preset-preview-line.warn {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.07);
+      border-color: rgba(251, 191, 36, 0.24);
+    }
+
+    .preset-preview-details {
+      margin: 0 0 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 11, 17, 0.45);
+      border: 1px solid var(--line);
+    }
+
+    .preset-preview-details summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+
+    .preset-preview-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+      max-height: 32vh;
+      max-height: 32dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .preset-preview-group {
+      display: grid;
+      gap: 3px;
+    }
+
+    .preset-preview-group strong {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .preset-preview-group code {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: #dbeafe;
+      word-break: break-all;
+    }
+
+    .presets-progress {
+      white-space: pre-wrap;
     }
 
     .extras-body .inline-status, .device-body .inline-status, .status-body .inline-status {
@@ -2054,6 +2269,7 @@
             <button type="button" id="btn-device" class="icon-btn" aria-label="Dispositivo" title="Dispositivo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"></circle></svg>
             </button>
+            <button type="button" id="btn-presets" class="icon-btn presets-btn" aria-label="Presets de aplicaciones" title="Presets de apps">Presets</button>
             <button type="button" id="btn-log" class="icon-btn" aria-label="Ver registro de comandos" title="Registro">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
               <span id="log-count" class="log-count hidden">0</span>
@@ -2399,6 +2615,71 @@
     </div>
   </section>
 
+  <!-- ============ PRESETS SHEET ============ -->
+  <div id="presets-overlay" class="sheet-overlay hidden"></div>
+  <section id="presets-sheet" class="sheet presets-sheet hidden" aria-label="Presets de aplicaciones">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Presets de apps</h2>
+      <div class="sheet-head-actions">
+        <button type="button" id="presets-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="presets-body" class="presets-body">
+      <div id="presets-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+
+      <section class="tweak-section">
+        <h3>Guardar preset del dispositivo actual</h3>
+        <p class="tweak-desc">Guarda las apps deshabilitadas y las apps de sistema desinstaladas para el usuario 0 en este dispositivo conectado.</p>
+        <div class="tweak-inline">
+          <input id="preset-name" class="tweak-input" type="text" maxlength="40" placeholder="Ej. Xiaomi, Tecno, Infinix" autocomplete="off" autocapitalize="words" spellcheck="false">
+        </div>
+        <div class="tweak-row">
+          <button type="button" id="btn-save-preset" class="tweak-btn accent">Guardar preset</button>
+        </div>
+        <div id="presets-save-result" class="tweak-info">Escribe un nombre y toca «Guardar preset» para consultar el dispositivo.</div>
+      </section>
+
+      <section class="tweak-section">
+        <div class="presets-section-head">
+          <h3>Presets guardados</h3>
+          <div class="presets-head-actions">
+            <button type="button" id="presets-export" class="sheet-action">Exportar</button>
+            <button type="button" id="presets-import" class="sheet-action">Importar</button>
+          </div>
+        </div>
+        <p class="tweak-desc">Al tocar «Aplicar» se consultan los paquetes del dispositivo conectado y se muestra una vista previa antes de cambiar nada.</p>
+        <div id="presets-transfer" class="presets-transfer hidden">
+          <div id="presets-transfer-label" class="tweak-desc"></div>
+          <textarea id="presets-json" class="preset-json" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="tweak-row">
+            <button type="button" id="presets-json-copy" class="tweak-btn accent hidden">Copiar JSON</button>
+            <button type="button" id="presets-json-import" class="tweak-btn accent hidden">Importar JSON</button>
+            <button type="button" id="presets-json-close" class="tweak-btn">Cerrar</button>
+          </div>
+        </div>
+        <div id="presets-list" class="presets-list"></div>
+        <div id="presets-progress" class="tweak-info presets-progress">Sin ejecutar.</div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PRESET APPLY PREVIEW MODAL ============ -->
+  <div id="preset-preview-overlay" class="modal-overlay hidden">
+    <div class="modal preset-preview-modal" role="dialog" aria-modal="true" aria-labelledby="preset-preview-title">
+      <h2 id="preset-preview-title">Vista previa del preset</h2>
+      <div id="preset-preview-summary" class="preset-preview-summary"></div>
+      <details id="preset-preview-details" class="preset-preview-details">
+        <summary id="preset-preview-details-summary">Revisar paquetes</summary>
+        <div id="preset-preview-list" class="preset-preview-list"></div>
+      </details>
+      <div class="modal-actions">
+        <button type="button" id="preset-preview-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="preset-preview-ok" class="btn btn-primary">Continuar y aplicar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ RESTORE CONFIRM MODAL ============ -->
   <div id="restore-confirm-overlay" class="modal-overlay hidden">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="restore-confirm-title">
@@ -2506,6 +2787,9 @@
       var statusBusy = false;
       var thermalBusy = false;
       var restoreBusy = false;
+      var presetsBusy = false;
+      var presets = [];
+      var pendingPresetApply = null;
       var devicePhysicalSize = null;
 
       /* ---------- Connect screen ---------- */
@@ -2749,6 +3033,7 @@
 
       function showConnectScreen() {
         closeLog();
+        closePresets();
         closeConfirm(false);
         stopMemoryPolling();
         $('mem-bar').classList.add('hidden');
@@ -3208,6 +3493,7 @@
         closeExtras();
         closeDevice();
         closeStatus();
+        closePresets();
         renderLogs();
         $('log-overlay').classList.remove('hidden');
         $('log-sheet').classList.remove('hidden');
@@ -3307,6 +3593,7 @@
         closeLog();
         closeDevice();
         closeStatus();
+        closePresets();
         var label = prettyPackageName(pkg);
         for (var i = 0; i < packages.length; i++) {
           if (packages[i].name === pkg) {
@@ -3571,6 +3858,7 @@
         closeLog();
         closeExtras();
         closeStatus();
+        closePresets();
         setPanelStatus('device-status', '', 'info');
         $('exp-details').open = true;
         $('device-overlay').classList.remove('hidden');
@@ -4106,12 +4394,482 @@
         });
       }
 
+      /* ---------- App presets ---------- */
+
+      var PRESETS_KEY = 'adbcontrol.presets.v1';
+
+      function makePresetId() {
+        return 'preset_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function validPackageName(pkg) {
+        return typeof pkg === 'string' && /^[A-Za-z0-9_.]+$/.test(pkg);
+      }
+
+      function uniqueValidPackages(list) {
+        var out = [];
+        var seen = {};
+        if (!Array.isArray(list)) return out;
+        for (var i = 0; i < list.length; i++) {
+          var pkg = typeof list[i] === 'string' ? list[i].trim() : '';
+          if (!validPackageName(pkg) || seen[pkg]) continue;
+          seen[pkg] = true;
+          out.push(pkg);
+        }
+        out.sort();
+        return out;
+      }
+
+      function sanitizePreset(raw, usedIds) {
+        if (!raw || typeof raw !== 'object') return null;
+        var name = String(raw.name == null ? '' : raw.name).trim().slice(0, 80);
+        if (!name) return null;
+        var id = typeof raw.id === 'string' && /^[A-Za-z0-9_-]+$/.test(raw.id) ? raw.id.slice(0, 80) : '';
+        if (!id || (usedIds && usedIds[id])) {
+          do {
+            id = makePresetId();
+          } while (usedIds && usedIds[id]);
+        }
+        var createdAt = typeof raw.createdAt === 'string' && raw.createdAt ? raw.createdAt : new Date().toISOString();
+        return {
+          id: id,
+          name: name,
+          createdAt: createdAt,
+          disable: uniqueValidPackages(raw.disable),
+          uninstall: uniqueValidPackages(raw.uninstall)
+        };
+      }
+
+      function loadPresets() {
+        try {
+          var raw = window.localStorage.getItem(PRESETS_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          var used = {};
+          var out = [];
+          for (var i = 0; i < parsed.length; i++) {
+            var preset = sanitizePreset(parsed[i], used);
+            if (!preset) continue;
+            used[preset.id] = true;
+            out.push(preset);
+          }
+          return out;
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistPresets() {
+        try {
+          window.localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function formatPresetDate(value) {
+        var d = new Date(value);
+        if (!value || isNaN(d.getTime())) return '';
+        try {
+          return d.toLocaleDateString('es', { year: 'numeric', month: 'short', day: 'numeric' });
+        } catch (err) {
+          return d.toISOString().slice(0, 10);
+        }
+      }
+
+      function renderPresets() {
+        var wrap = $('presets-list');
+        if (!presets.length) {
+          wrap.innerHTML = '<div class="presets-empty">Aún no hay presets guardados. Guarda el dispositivo actual o importa un JSON.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < presets.length; i++) {
+          var p = presets[i];
+          var date = formatPresetDate(p.createdAt);
+          html += '<div class="preset-card">' +
+            '<div class="preset-card-top"><div class="preset-card-info">' +
+              '<div class="preset-name">' + esc(p.name) + '</div>' +
+              '<div class="preset-counts">' + p.disable.length + ' deshabilitar · ' + p.uninstall.length + ' desinstalar</div>' +
+              (date ? '<div class="preset-date">' + esc(date) + '</div>' : '') +
+            '</div></div>' +
+            '<div class="preset-actions">' +
+              '<button type="button" class="tweak-btn accent preset-apply-btn" data-preset-action="apply" data-preset-index="' + i + '">Aplicar</button>' +
+              '<button type="button" class="tweak-btn danger" data-preset-action="delete" data-preset-index="' + i + '">Eliminar</button>' +
+            '</div>' +
+          '</div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      function openPresets() {
+        closeLog();
+        closeExtras();
+        closeDevice();
+        closeStatus();
+        closePresetPreview();
+        setPanelStatus('presets-status', '', 'info');
+        $('presets-transfer').classList.add('hidden');
+        $('presets-json').value = '';
+        $('preset-name').value = '';
+        $('presets-save-result').textContent = 'Escribe un nombre y toca «Guardar preset» para consultar el dispositivo.';
+        if (!presetsBusy) $('presets-progress').textContent = 'Sin ejecutar.';
+        renderPresets();
+        $('presets-overlay').classList.remove('hidden');
+        $('presets-sheet').classList.remove('hidden');
+        var body = $('presets-body');
+        if (body) body.scrollTop = 0;
+      }
+
+      function closePresets() {
+        $('presets-overlay').classList.add('hidden');
+        $('presets-sheet').classList.add('hidden');
+        closePresetPreview();
+      }
+
+      function closePresetPreview() {
+        $('preset-preview-overlay').classList.add('hidden');
+        pendingPresetApply = null;
+      }
+
+      function saveCurrentAsPreset() {
+        if (presetsBusy) return;
+        var nameInput = $('preset-name');
+        var name = String(nameInput.value || '').trim().slice(0, 40);
+        if (!name) {
+          var emptyMsg = 'Escribe un nombre para el preset.';
+          $('presets-save-result').textContent = emptyMsg;
+          setPanelStatus('presets-status', emptyMsg, 'error');
+          toast(emptyMsg, 'err');
+          nameInput.focus();
+          return;
+        }
+        presetsBusy = true;
+        setContainerDisabled('presets-body', true);
+        $('presets-save-result').textContent = 'Consultando apps deshabilitadas y de sistema…';
+        setPanelStatus('presets-status', 'Consultando apps deshabilitadas del dispositivo…', 'loading');
+        var disableList = [];
+        var uninstallList = [];
+        runLogged('pm list packages -d').then(function (disabledRes) {
+          if (!disabledRes.ok) throw new Error(disabledRes.response);
+          setPanelStatus('presets-status', 'Consultando apps de sistema instaladas y desinstaladas…', 'loading');
+          return runLogged('pm list packages -s -u').then(function (allSystemRes) {
+            if (!allSystemRes.ok) throw new Error(allSystemRes.response);
+            return runLogged('pm list packages -s').then(function (installedRes) {
+              if (!installedRes.ok) throw new Error(installedRes.response);
+              disableList = uniqueValidPackages(parsePackageList(disabledRes.response));
+              var allSystem = parsePackageList(allSystemRes.response);
+              var installedMap = {};
+              var installedSystem = parsePackageList(installedRes.response);
+              for (var i = 0; i < installedSystem.length; i++) installedMap[installedSystem[i]] = true;
+              var missing = [];
+              for (var j = 0; j < allSystem.length; j++) {
+                if (!installedMap[allSystem[j]]) missing.push(allSystem[j]);
+              }
+              uninstallList = uniqueValidPackages(missing);
+            });
+          });
+        }).then(function () {
+          var used = {};
+          for (var i = 0; i < presets.length; i++) used[presets[i].id] = true;
+          var preset = {
+            id: makePresetId(),
+            name: name,
+            createdAt: new Date().toISOString(),
+            disable: disableList,
+            uninstall: uninstallList
+          };
+          while (used[preset.id]) preset.id = makePresetId();
+          presets.push(preset);
+          if (!persistPresets()) {
+            presets.pop();
+            throw new Error('No se pudo guardar en localStorage.');
+          }
+          renderPresets();
+          nameInput.value = '';
+          var msg = 'Preset «' + name + '» guardado: ' + disableList.length +
+            ' paquetes a deshabilitar y ' + uninstallList.length + ' a desinstalar.';
+          $('presets-save-result').textContent = msg;
+          setPanelStatus('presets-status', msg, 'success');
+          toast('Preset guardado', 'ok');
+        }).catch(function (err) {
+          var msg = 'No se pudo guardar el preset: ' + normalizeError(err);
+          $('presets-save-result').textContent = msg;
+          setPanelStatus('presets-status', msg, 'error');
+          toast(msg, 'err');
+        }).finally(function () {
+          presetsBusy = false;
+          setContainerDisabled('presets-body', false);
+        });
+      }
+
+      function previewGroupHtml(title, items) {
+        if (!items.length) return '';
+        var html = '<div class="preset-preview-group"><strong>' + esc(title) + ' (' + items.length + ')</strong>';
+        for (var i = 0; i < items.length; i++) html += '<code>' + esc(items[i]) + '</code>';
+        return html + '</div>';
+      }
+
+      function openPresetPreview(preset) {
+        if (presetsBusy || !preset) return;
+        presetsBusy = true;
+        pendingPresetApply = null;
+        setContainerDisabled('presets-body', true);
+        setPanelStatus('presets-status', 'Consultando paquetes del dispositivo para el preset «' + preset.name + '»…', 'loading');
+        runLogged('pm list packages').then(function (res) {
+          if (!res.ok) throw new Error(res.response);
+          var installed = parsePackageList(res.response);
+          var present = {};
+          for (var i = 0; i < installed.length; i++) present[installed[i]] = true;
+          var disableMatches = [];
+          var uninstallMatches = [];
+          var missing = [];
+          var seenMissing = {};
+          for (var j = 0; j < preset.disable.length; j++) {
+            var pkgD = preset.disable[j];
+            if (present[pkgD]) disableMatches.push(pkgD);
+            else if (!seenMissing[pkgD]) { seenMissing[pkgD] = true; missing.push(pkgD); }
+          }
+          for (var k = 0; k < preset.uninstall.length; k++) {
+            var pkgU = preset.uninstall[k];
+            if (present[pkgU]) uninstallMatches.push(pkgU);
+            else if (!seenMissing[pkgU]) { seenMissing[pkgU] = true; missing.push(pkgU); }
+          }
+          pendingPresetApply = {
+            preset: preset,
+            disable: disableMatches,
+            uninstall: uninstallMatches,
+            missing: missing
+          };
+          $('preset-preview-title').textContent = 'Vista previa: ' + preset.name;
+          $('preset-preview-summary').innerHTML =
+            '<div class="preset-preview-line ok">✅ Coinciden para deshabilitar (' + disableMatches.length + ' paquetes)</div>' +
+            '<div class="preset-preview-line ok">✅ Coinciden para desinstalar (' + uninstallMatches.length + ' paquetes)</div>' +
+            '<div class="preset-preview-line warn">⚠️ No presentes en este dispositivo (' + missing.length + ' paquetes, se omitirán)</div>';
+          var totalListed = disableMatches.length + uninstallMatches.length + missing.length;
+          var details = $('preset-preview-details');
+          details.open = false;
+          details.classList.toggle('hidden', totalListed === 0);
+          $('preset-preview-details-summary').textContent = 'Revisar paquetes (' + totalListed + ')';
+          $('preset-preview-list').innerHTML =
+            previewGroupHtml('Deshabilitar', disableMatches) +
+            previewGroupHtml('Desinstalar', uninstallMatches) +
+            previewGroupHtml('No presentes (se omitirán)', missing) +
+            (totalListed ? '' : '<div class="tweak-desc">No hay paquetes en este preset.</div>');
+          var applyCount = disableMatches.length + uninstallMatches.length;
+          $('preset-preview-ok').disabled = applyCount === 0;
+          setPanelStatus('presets-status', 'Vista previa lista. Confirma los cambios en el diálogo.', 'info');
+          $('preset-preview-overlay').classList.remove('hidden');
+        }).catch(function (err) {
+          var msg = 'No se pudo consultar los paquetes: ' + normalizeError(err);
+          setPanelStatus('presets-status', msg, 'error');
+          toast(msg, 'err');
+        }).finally(function () {
+          presetsBusy = false;
+          setContainerDisabled('presets-body', false);
+        });
+      }
+
+      function applyPresetPlan(plan) {
+        if (presetsBusy || !plan) return;
+        var items = [];
+        var i;
+        for (i = 0; i < plan.disable.length; i++) {
+          items.push({ kind: 'disable', command: 'pm disable-user --user 0 ' + plan.disable[i] });
+        }
+        for (i = 0; i < plan.uninstall.length; i++) {
+          items.push({ kind: 'uninstall', command: 'pm uninstall --user 0 ' + plan.uninstall[i] });
+        }
+        if (!items.length) return;
+        presetsBusy = true;
+        setContainerDisabled('presets-body', true);
+        var disableTotal = plan.disable.length;
+        var uninstallTotal = plan.uninstall.length;
+        var okDisable = 0;
+        var okUninstall = 0;
+        var errors = 0;
+        function progress(msg) {
+          $('presets-progress').textContent = msg;
+          setPanelStatus('presets-status', msg, 'loading');
+        }
+        progress('Aplicando preset «' + plan.preset.name + '»…');
+        runSequentialItems(items, function (item, index) {
+          progress('Aplicando (' + (index + 1) + '/' + items.length + '): ' + item.command);
+          return runLogged(item.command).then(function (res) {
+            if (res.ok) {
+              if (item.kind === 'disable') okDisable++;
+              else okUninstall++;
+            } else {
+              errors++;
+            }
+          });
+        }).then(function () {
+          var summary = 'Preset «' + plan.preset.name + '» aplicado. Deshabilitadas: ' +
+            okDisable + '/' + disableTotal + ' · Desinstaladas: ' + okUninstall + '/' + uninstallTotal +
+            ' · Errores: ' + errors +
+            (plan.missing.length ? ' · Omitidos no presentes: ' + plan.missing.length : '') + '.';
+          $('presets-progress').textContent = summary;
+          setPanelStatus('presets-status', summary, errors ? 'error' : 'success');
+          toast(errors ? 'Preset aplicado con incidencias' : 'Preset aplicado', errors ? 'err' : 'ok');
+          refreshPackages(true);
+          refreshMemory();
+          scheduleMemoryRefresh(400);
+        }).catch(function (err) {
+          var msg = 'Error al aplicar el preset: ' + normalizeError(err);
+          $('presets-progress').textContent = msg;
+          setPanelStatus('presets-status', msg, 'error');
+          toast(msg, 'err');
+        }).finally(function () {
+          presetsBusy = false;
+          setContainerDisabled('presets-body', false);
+        });
+      }
+
+      function deletePreset(index) {
+        if (presetsBusy) return;
+        var preset = presets[index];
+        if (!preset) return;
+        var prev = presets;
+        presets = presets.filter(function (_, i) { return i !== index; });
+        if (!persistPresets()) {
+          presets = prev;
+          var msg = 'No se pudo eliminar el preset de localStorage.';
+          setPanelStatus('presets-status', msg, 'error');
+          toast(msg, 'err');
+          return;
+        }
+        renderPresets();
+        setPanelStatus('presets-status', 'Preset «' + preset.name + '» eliminado.', 'info');
+        toast('Preset eliminado', 'ok');
+      }
+
+      function exportPresetsJson() {
+        if (presetsBusy) return;
+        var json = JSON.stringify(presets, null, 2);
+        var ta = $('presets-json');
+        $('presets-transfer').classList.remove('hidden');
+        $('presets-transfer-label').textContent = 'Exportar presets: copia este JSON para conservarlos o compartirlos.';
+        ta.value = json;
+        ta.readOnly = true;
+        $('presets-json-copy').classList.remove('hidden');
+        $('presets-json-import').classList.add('hidden');
+        ta.focus();
+        ta.select();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(json).then(function () {
+            setPanelStatus('presets-status', 'JSON de ' + presets.length + ' preset(s) copiado al portapapeles.', 'success');
+            toast('JSON copiado', 'ok');
+          }).catch(function () {
+            setPanelStatus('presets-status', 'JSON listo en el cuadro. Toca «Copiar JSON» para copiarlo.', 'info');
+          });
+        } else {
+          setPanelStatus('presets-status', 'JSON listo en el cuadro. Toca «Copiar JSON» para copiarlo.', 'info');
+        }
+      }
+
+      function copyPresetJson() {
+        if (presetsBusy) return;
+        var ta = $('presets-json');
+        if (!ta) return;
+        ta.focus();
+        ta.select();
+        var text = ta.value;
+        function done() {
+          setPanelStatus('presets-status', 'JSON copiado al portapapeles.', 'success');
+          toast('JSON copiado', 'ok');
+        }
+        function manual() {
+          try {
+            if (document.execCommand && document.execCommand('copy')) {
+              done();
+              return;
+            }
+          } catch (err) {}
+          setPanelStatus('presets-status', 'No se pudo copiar automáticamente. Mantén pulsado el texto para copiarlo.', 'error');
+          toast('Copia manualmente el JSON', 'err');
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(done).catch(manual);
+        } else {
+          manual();
+        }
+      }
+
+      function showImportPresets() {
+        if (presetsBusy) return;
+        var ta = $('presets-json');
+        $('presets-transfer').classList.remove('hidden');
+        $('presets-transfer-label').textContent = 'Importar JSON: pega aquí el JSON exportado de presets.';
+        ta.value = '';
+        ta.readOnly = false;
+        $('presets-json-copy').classList.add('hidden');
+        $('presets-json-import').classList.remove('hidden');
+        ta.focus();
+      }
+
+      function importPresetsJson() {
+        if (presetsBusy) return;
+        var raw = String($('presets-json').value || '').trim();
+        if (!raw) {
+          setPanelStatus('presets-status', 'Pega primero el JSON de presets.', 'error');
+          toast('Pega el JSON de presets', 'err');
+          return;
+        }
+        var parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (err) {
+          setPanelStatus('presets-status', 'JSON inválido: ' + normalizeError(err), 'error');
+          toast('JSON inválido', 'err');
+          return;
+        }
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.presets)) parsed = parsed.presets;
+        if (parsed && !Array.isArray(parsed)) parsed = [parsed];
+        if (!Array.isArray(parsed)) {
+          setPanelStatus('presets-status', 'El JSON debe ser una lista de presets.', 'error');
+          toast('El JSON debe ser una lista de presets', 'err');
+          return;
+        }
+        var used = {};
+        var usedIndex;
+        for (usedIndex = 0; usedIndex < presets.length; usedIndex++) used[presets[usedIndex].id] = true;
+        var imported = [];
+        for (var i = 0; i < parsed.length; i++) {
+          var preset = sanitizePreset(parsed[i], used);
+          if (!preset) continue;
+          used[preset.id] = true;
+          imported.push(preset);
+        }
+        if (!imported.length) {
+          setPanelStatus('presets-status', 'No se encontraron presets válidos en el JSON.', 'error');
+          toast('No hay presets válidos', 'err');
+          return;
+        }
+        var prev = presets;
+        presets = presets.concat(imported);
+        if (!persistPresets()) {
+          presets = prev;
+          setPanelStatus('presets-status', 'No se pudieron guardar los presets importados en localStorage.', 'error');
+          toast('No se pudo importar', 'err');
+          return;
+        }
+        renderPresets();
+        $('presets-transfer').classList.add('hidden');
+        $('presets-json').value = '';
+        var msg = imported.length + ' preset(s) importado(s) correctamente.';
+        setPanelStatus('presets-status', msg, 'success');
+        toast('Presets importados', 'ok');
+      }
+
       /* ---------- Current status & diagnostics ---------- */
 
       function openStatus() {
         closeLog();
         closeExtras();
         closeDevice();
+        closePresets();
         setPanelStatus('status-status', '', 'info');
         $('status-overlay').classList.remove('hidden');
         $('status-sheet').classList.remove('hidden');
@@ -4711,6 +5469,44 @@
       $('status-refresh').addEventListener('click', refreshStatusPanel);
       $('btn-thermal-read').addEventListener('click', readThermalDiagnostics);
 
+      $('btn-presets').addEventListener('click', openPresets);
+      $('presets-close').addEventListener('click', closePresets);
+      $('presets-overlay').addEventListener('click', closePresets);
+      $('btn-save-preset').addEventListener('click', saveCurrentAsPreset);
+      $('preset-name').addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          saveCurrentAsPreset();
+        }
+      });
+      $('presets-list').addEventListener('click', function (ev) {
+        if (presetsBusy) return;
+        var btn = ev.target.closest ? ev.target.closest('button[data-preset-action]') : null;
+        if (!btn || btn.disabled) return;
+        var index = parseInt(btn.getAttribute('data-preset-index'), 10);
+        if (!(index >= 0 && index < presets.length)) return;
+        var action = btn.getAttribute('data-preset-action');
+        if (action === 'apply') openPresetPreview(presets[index]);
+        else if (action === 'delete') deletePreset(index);
+      });
+      $('presets-export').addEventListener('click', exportPresetsJson);
+      $('presets-import').addEventListener('click', showImportPresets);
+      $('presets-json-copy').addEventListener('click', copyPresetJson);
+      $('presets-json-import').addEventListener('click', importPresetsJson);
+      $('presets-json-close').addEventListener('click', function () {
+        $('presets-transfer').classList.add('hidden');
+        $('presets-json').value = '';
+      });
+      $('preset-preview-cancel').addEventListener('click', closePresetPreview);
+      $('preset-preview-ok').addEventListener('click', function () {
+        var plan = pendingPresetApply;
+        closePresetPreview();
+        if (plan) applyPresetPlan(plan);
+      });
+      $('preset-preview-overlay').addEventListener('click', function (ev) {
+        if (ev.target === $('preset-preview-overlay')) closePresetPreview();
+      });
+
       $('extras-body').addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('button[data-extra]') : null;
         if (!btn || btn.disabled) return;
@@ -4858,8 +5654,10 @@
 
       document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape') {
-          if (!$('restore-confirm-overlay').classList.contains('hidden')) closeRestoreConfirm();
+          if (!$('preset-preview-overlay').classList.contains('hidden')) closePresetPreview();
+          else if (!$('restore-confirm-overlay').classList.contains('hidden')) closeRestoreConfirm();
           else if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
+          else if (!$('presets-sheet').classList.contains('hidden')) closePresets();
           else if (!$('log-sheet').classList.contains('hidden')) closeLog();
           else if (!$('status-sheet').classList.contains('hidden')) closeStatus();
           else if (!$('device-sheet').classList.contains('hidden')) closeDevice();
@@ -4869,6 +5667,8 @@
 
       /* ---------- Init ---------- */
 
+      presets = loadPresets();
+      renderPresets();
       loadRecents();
       renderRecents();
       renderLogs();
