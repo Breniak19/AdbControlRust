@@ -1539,20 +1539,20 @@
       word-break: break-all;
     }
 
-    .extras-sheet, .device-sheet {
+    .extras-sheet, .device-sheet, .status-sheet {
       max-height: 88vh;
       height: 88vh;
       overflow: visible;
     }
 
     @supports (height: 88dvh) {
-      .extras-sheet, .device-sheet {
+      .extras-sheet, .device-sheet, .status-sheet {
         height: 88dvh;
         max-height: 88dvh;
       }
     }
 
-    .extras-body, .device-body {
+    .extras-body, .device-body, .status-body {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
@@ -1567,12 +1567,78 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .extras-body > *, .device-body > * {
+    .extras-body > *, .device-body > *, .status-body > * {
       flex: 0 0 auto;
     }
 
-    .extras-body .inline-status, .device-body .inline-status {
+    .extras-body .inline-status, .device-body .inline-status, .status-body .inline-status {
       margin: 0;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 8px;
+    }
+
+    .status-card {
+      display: grid;
+      gap: 4px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(5, 11, 17, 0.5);
+      border: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .status-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+    }
+
+    .status-value {
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e8f1f8;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .status-value.accent {
+      color: #99f6e4;
+    }
+
+    .status-value.warn {
+      color: #fde68a;
+    }
+
+    .thermal-result {
+      display: grid;
+      gap: 8px;
+      font-family: var(--font);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .thermal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .thermal-block {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #dbeafe;
+      white-space: pre-wrap;
     }
 
     .tweak-section, .tweak-sub {
@@ -1966,6 +2032,9 @@
             <button type="button" id="btn-tcpip-apps" class="icon-btn accent" aria-label="Activar TCP/IP 5555" title="Activar TCP/IP 5555">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>
             </button>
+            <button type="button" id="btn-status" class="icon-btn" aria-label="Estado actual y diagnóstico" title="Estado actual y diagnóstico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 9 5 13 19 16 12 21 12"></polyline></svg>
+            </button>
             <button type="button" id="btn-device" class="icon-btn" aria-label="Dispositivo" title="Dispositivo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"></circle></svg>
             </button>
@@ -2082,6 +2151,26 @@
           <button type="button" class="tweak-btn" data-extra="perm-dump">DUMP</button>
           <button type="button" class="tweak-btn" data-extra="perm-overlay">SYSTEM_ALERT_WINDOW</button>
         </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Game Mode (Android 12+)</h3>
+        <p class="tweak-desc">Ajusta el perfil de rendimiento del juego para esta app con <code>cmd game mode</code>.</p>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn accent" data-extra="game-performance">Rendimiento</button>
+          <button type="button" class="tweak-btn warn" data-extra="game-battery">Batería</button>
+          <button type="button" class="tweak-btn" data-extra="game-standard">Estándar</button>
+        </div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Diagnóstico de FPS / Jank</h3>
+        <p class="tweak-desc">Reinicia los contadores o lee el resumen de frames y jank de <code>dumpsys gfxinfo</code>.</p>
+        <div class="tweak-grid">
+          <button type="button" class="tweak-btn warn" data-extra="gfx-reset">Reiniciar contadores</button>
+          <button type="button" class="tweak-btn accent" data-extra="gfx-read">Leer FPS / Jank</button>
+        </div>
+        <div id="gfx-summary" class="tweak-info">Toca «Leer FPS / Jank» para consultar el rendimiento de esta app.</div>
       </section>
     </div>
   </section>
@@ -2200,8 +2289,87 @@
               <button type="button" id="btn-hz-reset" class="tweak-btn restore">Restaurar original</button>
             </div>
           </div>
+
+          <div class="tweak-sub">
+            <h3>Modo Rendimiento <small>(Fixed Performance)</small></h3>
+            <p class="tweak-desc">Fija el rendimiento máximo de CPU/GPU con <code>cmd power set-fixed-performance-mode-enabled</code>.</p>
+            <div class="tweak-grid">
+              <button type="button" id="btn-perf-on" class="tweak-btn accent">Activar</button>
+              <button type="button" id="btn-perf-off" class="tweak-btn">Desactivar</button>
+            </div>
+          </div>
+
+          <div class="tweak-sub">
+            <h3>Motor gráfico <small>(GPU Renderer)</small></h3>
+            <p class="tweak-warning">Temporal: requiere reiniciar la app o la interfaz para aplicarse y se revierte al reiniciar el teléfono.</p>
+            <div class="tweak-grid">
+              <button type="button" id="btn-renderer-vulkan" class="tweak-btn accent">Skia Vulkan</button>
+              <button type="button" id="btn-renderer-opengl" class="tweak-btn">Skia OpenGL</button>
+            </div>
+          </div>
+
+          <div class="tweak-sub">
+            <h3>4x MSAA</h3>
+            <p class="tweak-desc">Activa o desactiva el antialiasing forzado con <code>debug.egl.force_msaa</code>.</p>
+            <div class="tweak-grid">
+              <button type="button" id="btn-msaa-on" class="tweak-btn accent">Activar</button>
+              <button type="button" id="btn-msaa-off" class="tweak-btn">Desactivar</button>
+            </div>
+          </div>
+
+          <div class="tweak-sub">
+            <h3>Límite de procesos en segundo plano</h3>
+            <p class="tweak-desc">Controla <code>max_cached_processes</code> mediante <code>activity_manager_constants</code>.</p>
+            <div class="tweak-row">
+              <button type="button" id="btn-procs-read" class="tweak-btn">Ver actual</button>
+            </div>
+            <div id="process-limit-info" class="tweak-info">Toca «Ver actual» para consultar el límite vigente.</div>
+            <div class="tweak-grid">
+              <button type="button" class="tweak-btn procs-preset" data-procs="4">4</button>
+              <button type="button" class="tweak-btn procs-preset" data-procs="8">8</button>
+              <button type="button" class="tweak-btn procs-preset" data-procs="16">16</button>
+              <button type="button" class="tweak-btn procs-preset" data-procs="32">32</button>
+            </div>
+            <div class="tweak-inline">
+              <input id="procs-custom" class="tweak-input" type="number" inputmode="numeric" min="1" max="512" placeholder="Valor personalizado (ej. 12)">
+              <button type="button" id="btn-procs-apply" class="tweak-btn accent">Aplicar</button>
+            </div>
+            <div class="tweak-row">
+              <button type="button" id="btn-procs-reset" class="tweak-btn restore">Restaurar</button>
+            </div>
+          </div>
         </div>
       </details>
+    </div>
+  </section>
+
+  <!-- ============ CURRENT STATUS & DIAGNOSTICS SHEET ============ -->
+  <div id="status-overlay" class="sheet-overlay hidden"></div>
+  <section id="status-sheet" class="sheet status-sheet hidden" aria-label="Estado actual y diagnóstico">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Estado actual</h2>
+      <div class="sheet-head-actions">
+        <button type="button" id="status-refresh" class="sheet-action">Refrescar</button>
+        <button type="button" id="status-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="status-body" class="status-body">
+      <div id="status-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+      <section class="tweak-section">
+        <h3>Valores actuales del dispositivo</h3>
+        <p class="tweak-desc">Lectura en vivo por ADB de los ajustes que controla la app.</p>
+        <div id="status-grid" class="status-grid"></div>
+      </section>
+
+      <section class="tweak-section">
+        <h3>Diagnóstico Térmico (CPU/GPU/Batería)</h3>
+        <p class="tweak-desc">Consulta <code>dumpsys thermalservice</code> y <code>dumpsys battery</code> para ver temperaturas, estado térmico y batería.</p>
+        <div class="tweak-row">
+          <button type="button" id="btn-thermal-read" class="tweak-btn accent">Leer térmico</button>
+        </div>
+        <div id="thermal-result" class="tweak-info thermal-result">Toca «Leer térmico» para consultar el estado térmico.</div>
+      </section>
     </div>
   </section>
 
@@ -2293,6 +2461,8 @@
       var extrasPkg = null;
       var extrasBusy = false;
       var deviceBusy = false;
+      var statusBusy = false;
+      var thermalBusy = false;
       var devicePhysicalSize = null;
 
       /* ---------- Connect screen ---------- */
@@ -2994,6 +3164,7 @@
       function openLog() {
         closeExtras();
         closeDevice();
+        closeStatus();
         renderLogs();
         $('log-overlay').classList.remove('hidden');
         $('log-sheet').classList.remove('hidden');
@@ -3092,6 +3263,7 @@
         extrasPkg = pkg;
         closeLog();
         closeDevice();
+        closeStatus();
         var label = prettyPackageName(pkg);
         for (var i = 0; i < packages.length; i++) {
           if (packages[i].name === pkg) {
@@ -3101,6 +3273,7 @@
         }
         $('extras-title').textContent = 'Extras · ' + label;
         $('extras-pkg').textContent = pkg;
+        $('gfx-summary').textContent = 'Toca «Leer FPS / Jank» para consultar el rendimiento de esta app.';
         setPanelStatus('extras-status', '', 'info');
         $('extras-overlay').classList.remove('hidden');
         $('extras-sheet').classList.remove('hidden');
@@ -3202,6 +3375,76 @@
         });
       }
 
+      function parseGfxInfo(text) {
+        var raw = String(text || '');
+        var lines = [];
+        var total = null;
+        var janky = null;
+        var pct = null;
+        var mt = /Total frames rendered:\s*(\d+)/i.exec(raw);
+        if (mt) total = parseInt(mt[1], 10);
+        var mj = /Janky frames(?:\s*\(legacy\))?:\s*(\d+)(?:\s*\(([\d.]+)%\))?/i.exec(raw);
+        if (mj) {
+          janky = parseInt(mj[1], 10);
+          if (mj[2]) pct = mj[2];
+        }
+        if (janky != null && !pct && total) pct = ((janky / total) * 100).toFixed(2);
+        if (total != null) lines.push('Frames totales: ' + total);
+        if (janky != null) {
+          lines.push('Janky frames: ' + janky + (pct != null ? ' (' + pct + '%)' : ''));
+        }
+        var ms = /50th percentile:\s*(\d+)ms/i.exec(raw);
+        var m90 = /90th percentile:\s*(\d+)ms/i.exec(raw);
+        var m95 = /95th percentile:\s*(\d+)ms/i.exec(raw);
+        var m99 = /99th percentile:\s*(\d+)ms/i.exec(raw);
+        var percentiles = [];
+        if (ms) percentiles.push('p50 ' + ms[1] + 'ms');
+        if (m90) percentiles.push('p90 ' + m90[1] + 'ms');
+        if (m95) percentiles.push('p95 ' + m95[1] + 'ms');
+        if (m99) percentiles.push('p99 ' + m99[1] + 'ms');
+        if (percentiles.length) lines.push('Percentiles: ' + percentiles.join(' · '));
+        if (!lines.length) {
+          var brief = raw.replace(/\s+/g, ' ').trim();
+          if (brief.length > 600) brief = brief.slice(0, 600) + '…';
+          if (brief && brief !== '(sin salida)') lines.push(brief);
+        }
+        return lines;
+      }
+
+      function readGfxInfo(pkg) {
+        if (extrasBusy) return;
+        extrasBusy = true;
+        setContainerDisabled('extras-body', true);
+        setPanelStatus('extras-status', 'Leyendo dumpsys gfxinfo de ' + pkg + '…', 'loading');
+        var summary = $('gfx-summary');
+        summary.textContent = 'Leyendo FPS / Jank…';
+        runLogged('dumpsys gfxinfo ' + pkg).then(function (res) {
+          var lines = parseGfxInfo(res.response);
+          if (lines.length) {
+            var html = '';
+            for (var i = 0; i < lines.length; i++) {
+              html += (i ? '<br>' : '') + esc(lines[i]);
+            }
+            summary.innerHTML = html;
+          } else {
+            summary.textContent = res.response || 'Sin datos de gfxinfo.';
+          }
+          if (res.ok) {
+            toast('Diagnóstico FPS / Jank leído', 'ok');
+            setPanelStatus('extras-status', 'Diagnóstico de ' + pkg + ' guardado en el registro.', 'success');
+          } else {
+            toast('El comando devolvió un error', 'err');
+            setPanelStatus('extras-status', 'Respuesta: ' + res.response, 'error');
+          }
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('extras-status', normalizeError(err), 'error');
+        }).finally(function () {
+          extrasBusy = false;
+          setContainerDisabled('extras-body', false);
+        });
+      }
+
       function handleExtraAction(kind) {
         if (extrasBusy) return;
         var pkg = extrasPkg;
@@ -3249,6 +3492,33 @@
             success: 'SYSTEM_ALERT_WINDOW procesado',
             done: 'Resultado de SYSTEM_ALERT_WINDOW guardado en el registro.'
           });
+        } else if (kind === 'game-performance') {
+          runExtraAction(['cmd game mode performance ' + pkg], {
+            loading: 'Activando Game Mode rendimiento para ' + pkg + '…',
+            success: 'Game Mode rendimiento aplicado',
+            done: 'Game Mode de rendimiento aplicado a ' + pkg + '.'
+          });
+        } else if (kind === 'game-battery') {
+          runExtraAction(['cmd game mode battery ' + pkg], {
+            loading: 'Activando Game Mode batería para ' + pkg + '…',
+            success: 'Game Mode batería aplicado',
+            done: 'Game Mode de batería aplicado a ' + pkg + '.'
+          });
+        } else if (kind === 'game-standard') {
+          runExtraAction(['cmd game mode standard ' + pkg], {
+            loading: 'Activando Game Mode estándar para ' + pkg + '…',
+            success: 'Game Mode estándar aplicado',
+            done: 'Game Mode estándar aplicado a ' + pkg + '.'
+          });
+        } else if (kind === 'gfx-reset') {
+          runExtraAction(['dumpsys gfxinfo ' + pkg + ' reset'], {
+            loading: 'Reiniciando contadores de FPS / Jank…',
+            success: 'Contadores reiniciados',
+            done: 'Contadores de gfxinfo reiniciados para ' + pkg + '.'
+          });
+          $('gfx-summary').textContent = 'Contadores reiniciados. Toca «Leer FPS / Jank» para consultar de nuevo.';
+        } else if (kind === 'gfx-read') {
+          readGfxInfo(pkg);
         }
       }
 
@@ -3257,6 +3527,7 @@
       function openDevice() {
         closeLog();
         closeExtras();
+        closeStatus();
         setPanelStatus('device-status', '', 'info');
         $('exp-details').open = true;
         $('device-overlay').classList.remove('hidden');
@@ -3266,6 +3537,7 @@
         $('res-info').textContent = 'Leyendo resolución…';
         $('res-presets').innerHTML = '';
         $('dpi-info').textContent = 'Leyendo densidad…';
+        $('process-limit-info').textContent = 'Toca «Ver actual» para consultar el límite vigente.';
         refreshResolutionInfo();
         refreshDensityInfo();
       }
@@ -3530,6 +3802,402 @@
           loading: 'Restaurando tasa de refresco…',
           success: 'Tasa de refresco restaurada',
           done: 'Tasa de refresco original restaurada.'
+        });
+      }
+
+      function applyFixedPerformance(on) {
+        runDeviceAction(['cmd power set-fixed-performance-mode-enabled ' + (on ? 'true' : 'false')], {
+          loading: on ? 'Activando Modo Rendimiento…' : 'Desactivando Modo Rendimiento…',
+          success: on ? 'Modo Rendimiento activado' : 'Modo Rendimiento desactivado',
+          done: on ? 'Fixed Performance Mode activado.' : 'Fixed Performance Mode desactivado.'
+        });
+      }
+
+      function applyGpuRenderer(kind) {
+        var renderer = kind === 'vulkan' ? 'skiavk' : 'skiagl';
+        var label = kind === 'vulkan' ? 'Skia Vulkan' : 'Skia OpenGL';
+        runDeviceAction(['setprop debug.hwui.renderer ' + renderer], {
+          loading: 'Configurando ' + label + '…',
+          success: label + ' configurado',
+          done: label + ' (' + renderer + ') configurado. Reinicia la app o la interfaz; se revierte al reiniciar el teléfono.'
+        });
+      }
+
+      function applyMsaa(on) {
+        runDeviceAction(['setprop debug.egl.force_msaa ' + (on ? '1' : '0')], {
+          loading: on ? 'Activando 4x MSAA…' : 'Desactivando 4x MSAA…',
+          success: on ? '4x MSAA activado' : '4x MSAA desactivado',
+          done: on ? '4x MSAA activado (debug.egl.force_msaa=1).' : '4x MSAA desactivado (debug.egl.force_msaa=0).'
+        });
+      }
+
+      function updateProcessLimitUi(res) {
+        var el = $('process-limit-info');
+        if (!el) return;
+        var text = String(res && res.response != null ? res.response : '').trim();
+        if (!text || text === '(sin salida)' || text === 'null') {
+          el.textContent = 'Sin valor personalizado (predeterminado del sistema).';
+          return;
+        }
+        var m = /max_cached_processes=(\d+)/i.exec(text);
+        if (m) {
+          el.textContent = 'Límite actual: ' + m[1] + ' procesos en caché · ' + text;
+        } else {
+          el.textContent = 'Valor actual: ' + text;
+        }
+      }
+
+      function fetchProcessLimitInfo() {
+        return runLogged('settings get global activity_manager_constants').then(function (res) {
+          updateProcessLimitUi(res);
+          return res;
+        });
+      }
+
+      function readProcessLimit() {
+        if (deviceBusy) return;
+        deviceBusy = true;
+        setContainerDisabled('device-body', true);
+        setPanelStatus('device-status', 'Leyendo límite de procesos…', 'loading');
+        fetchProcessLimitInfo().then(function (res) {
+          if (res.ok) {
+            setPanelStatus('device-status', '', 'info');
+          } else {
+            toast('No se pudo leer el límite de procesos', 'err');
+            setPanelStatus('device-status', 'Respuesta: ' + res.response, 'error');
+          }
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('device-status', normalizeError(err), 'error');
+        }).finally(function () {
+          deviceBusy = false;
+          setContainerDisabled('device-body', false);
+        });
+      }
+
+      function applyProcessLimit(raw) {
+        var s = String(raw == null ? '' : raw).trim();
+        if (!/^\d+$/.test(s)) {
+          toast('Ingresa un número de procesos válido', 'err');
+          return;
+        }
+        var n = parseInt(s, 10);
+        if (n < 1 || n > 512) {
+          toast('El límite debe estar entre 1 y 512', 'err');
+          return;
+        }
+        $('procs-custom').value = String(n);
+        runDeviceAction(['settings put global activity_manager_constants max_cached_processes=' + n], {
+          loading: 'Aplicando límite de ' + n + ' procesos…',
+          success: 'Límite de procesos aplicado: ' + n,
+          done: 'Límite de procesos en caché aplicado: ' + n + '.',
+          after: function () { return fetchProcessLimitInfo(); }
+        });
+      }
+
+      function resetProcessLimit() {
+        runDeviceAction(['settings delete global activity_manager_constants'], {
+          loading: 'Restaurando límite de procesos…',
+          success: 'Límite de procesos restaurado',
+          done: 'Límite de procesos restaurado al valor predeterminado.',
+          after: function () { return fetchProcessLimitInfo(); }
+        });
+      }
+
+      /* ---------- Current status & diagnostics ---------- */
+
+      function openStatus() {
+        closeLog();
+        closeExtras();
+        closeDevice();
+        setPanelStatus('status-status', '', 'info');
+        $('status-overlay').classList.remove('hidden');
+        $('status-sheet').classList.remove('hidden');
+        var body = $('status-body');
+        if (body) body.scrollTop = 0;
+        refreshStatusPanel();
+      }
+
+      function closeStatus() {
+        $('status-overlay').classList.add('hidden');
+        $('status-sheet').classList.add('hidden');
+      }
+
+      function statusRaw(res) {
+        var text = String(res && res.response != null ? res.response : '').trim();
+        if (!text) return '—';
+        if (text === '(sin salida)') return '—';
+        if (text === 'null') return 'predeterminado';
+        return text;
+      }
+
+      function buildStatusCards(data) {
+        var cards = [];
+        var anim = 'Ventana: ' + statusRaw(data.win) +
+          '\nTransiciones: ' + statusRaw(data.trans) +
+          '\nAnimador: ' + statusRaw(data.anim);
+        cards.push({ label: 'Escala de animaciones', value: anim });
+
+        var sizeText = statusRaw(data.size);
+        var resLines = [];
+        var pm = /Physical size:\s*(\d+)x(\d+)/i.exec(sizeText);
+        var om = /Override size:\s*(\d+)x(\d+)/i.exec(sizeText);
+        if (pm) resLines.push('Física: ' + pm[1] + '×' + pm[2]);
+        if (om) resLines.push('Actual: ' + om[1] + '×' + om[2] + ' (personalizada)');
+        if (!resLines.length) resLines.push(sizeText);
+        cards.push({ label: 'Resolución (wm size)', value: resLines.join('\n') });
+
+        var dpiText = statusRaw(data.density);
+        var pd = /Physical density:\s*(\d+)/i.exec(dpiText);
+        var od = /Override density:\s*(\d+)/i.exec(dpiText);
+        var dpiLines = [];
+        if (od) dpiLines.push('Actual: ' + od[1] + ' dpi (personalizada)');
+        if (pd) dpiLines.push('Física: ' + pd[1] + ' dpi');
+        if (!dpiLines.length) dpiLines.push(dpiText);
+        cards.push({ label: 'DPI / Densidad', value: dpiLines.join('\n') });
+
+        var minHz = statusRaw(data.minHz);
+        var peakHz = statusRaw(data.peakHz);
+        var hzValue = (minHz === 'predeterminado' && peakHz === 'predeterminado')
+          ? 'Predeterminada (sin límite)'
+          : 'Mínima: ' + minHz + '\nMáxima: ' + peakHz;
+        cards.push({ label: 'Tasa de refresco (Hz)', value: hzValue });
+
+        var dnsMode = statusRaw(data.dnsMode);
+        cards.push({
+          label: 'DNS privado',
+          value: 'Modo: ' + dnsMode + '\nHost: ' + statusRaw(data.dnsHost)
+        });
+
+        var perf = statusRaw(data.perf);
+        var perfLower = perf.toLowerCase();
+        var perfValue = perf;
+        if (/true|enabled|^1$/.test(perfLower)) perfValue = 'Activado (' + perf + ')';
+        else if (/false|disabled|^0$/.test(perfLower)) perfValue = 'Desactivado (' + perf + ')';
+        cards.push({ label: 'Modo Rendimiento', value: perfValue, cls: perfValue.indexOf('Activado') === 0 ? 'accent' : '' });
+
+        var renderer = statusRaw(data.renderer);
+        var rendererValue = renderer;
+        if (renderer === '—' || renderer === 'predeterminado') rendererValue = 'Predeterminado (Skia OpenGL)';
+        else if (renderer === 'skiavk') rendererValue = 'Skia Vulkan (skiavk)';
+        else if (renderer === 'skiagl') rendererValue = 'Skia OpenGL (skiagl)';
+        cards.push({ label: 'Motor gráfico (Renderer)', value: rendererValue, cls: renderer === 'skiavk' ? 'accent' : '' });
+
+        var msaa = statusRaw(data.msaa);
+        var msaaValue = msaa;
+        if (msaa === '1') msaaValue = 'Activado (1)';
+        else if (msaa === '0') msaaValue = 'Desactivado (0)';
+        else if (msaa === '—' || msaa === 'predeterminado') msaaValue = 'Predeterminado (desactivado)';
+        cards.push({ label: '4x MSAA', value: msaaValue, cls: msaa === '1' ? 'accent' : '' });
+
+        var procs = statusRaw(data.procs);
+        var procsLines = [];
+        if (procs === 'predeterminado' || procs === '—') {
+          procsLines.push('Predeterminado del sistema');
+        } else {
+          var mp = /max_cached_processes=(\d+)/i.exec(procs);
+          if (mp) procsLines.push('En caché: ' + mp[1]);
+          procsLines.push(procs);
+        }
+        cards.push({ label: 'Límite de procesos en caché', value: procsLines.join('\n'), cls: 'warn' });
+
+        var html = '';
+        for (var i = 0; i < cards.length; i++) {
+          html += '<div class="status-card">' +
+            '<span class="status-label">' + esc(cards[i].label) + '</span>' +
+            '<span class="status-value' + (cards[i].cls ? ' ' + cards[i].cls : '') + '">' + esc(cards[i].value) + '</span>' +
+            '</div>';
+        }
+        $('status-grid').innerHTML = html;
+      }
+
+      function refreshStatusPanel() {
+        if (statusBusy) return;
+        statusBusy = true;
+        var btn = $('status-refresh');
+        if (btn) btn.disabled = true;
+        setPanelStatus('status-status', 'Consultando valores actuales por ADB…', 'loading');
+        var tasks = [
+          { key: 'win', cmd: 'settings get global window_animation_scale' },
+          { key: 'trans', cmd: 'settings get global transition_animation_scale' },
+          { key: 'anim', cmd: 'settings get global animator_duration_scale' },
+          { key: 'size', cmd: 'wm size' },
+          { key: 'density', cmd: 'wm density' },
+          { key: 'minHz', cmd: 'settings get system min_refresh_rate' },
+          { key: 'peakHz', cmd: 'settings get system peak_refresh_rate' },
+          { key: 'dnsMode', cmd: 'settings get global private_dns_mode' },
+          { key: 'dnsHost', cmd: 'settings get global private_dns_specifier' },
+          { key: 'perf', cmd: 'cmd power get-fixed-performance-mode-enabled' },
+          { key: 'renderer', cmd: 'getprop debug.hwui.renderer' },
+          { key: 'msaa', cmd: 'getprop debug.egl.force_msaa' },
+          { key: 'procs', cmd: 'settings get global activity_manager_constants' }
+        ];
+        var promises = [];
+        for (var i = 0; i < tasks.length; i++) {
+          (function (task) {
+            promises.push(runLogged(task.cmd).then(function (res) {
+              return { key: task.key, res: res };
+            }));
+          })(tasks[i]);
+        }
+        Promise.all(promises).then(function (entries) {
+          var data = {};
+          for (var j = 0; j < entries.length; j++) data[entries[j].key] = entries[j].res;
+          var perfText = String(data.perf && data.perf.response || '');
+          if (data.perf && data.perf.ok && /true|false|enabled|disabled|^1$|^0$/i.test(perfText.trim())) {
+            buildStatusCards(data);
+            setPanelStatus('status-status', '', 'info');
+            return;
+          }
+          return runLogged('dumpsys power').then(function (dpRes) {
+            var m = /mFixedPerformanceModeEnabled[=:]\s*(true|false|\d)/i.exec(dpRes.response || '');
+            if (!m) m = /Fixed performance mode[^A-Za-z0-9]+(true|false|enabled|disabled)/i.exec(dpRes.response || '');
+            if (m) data.perf = { ok: true, response: m[1] };
+            buildStatusCards(data);
+            setPanelStatus('status-status', '', 'info');
+          });
+        }).catch(function (err) {
+          toast(normalizeError(err), 'err');
+          setPanelStatus('status-status', normalizeError(err), 'error');
+        }).finally(function () {
+          statusBusy = false;
+          if (btn) btn.disabled = false;
+        });
+      }
+
+      function thermalTempText(value) {
+        var n = Number(value);
+        if (!isFinite(n)) return String(value);
+        var c = n >= 1000 ? n / 1000 : n;
+        return c.toFixed(1) + ' °C';
+      }
+
+      function parseThermalService(raw) {
+        var text = String(raw || '');
+        var status = null;
+        var m = /Thermal Status:\s*(-?\d+)/i.exec(text);
+        if (!m) m = /mStatus[=:]\s*(-?\d+)/i.exec(text);
+        if (!m) m = /Thermal status[=:]\s*(-?\d+)/i.exec(text);
+        if (m) status = parseInt(m[1], 10);
+        var temps = [];
+        var lines = text.split(/\r?\n/);
+        var inCurrent = false;
+        for (var i = 0; i < lines.length; i++) {
+          var t = lines[i].trim();
+          if (!inCurrent) {
+            if (/^Current temperatures\s*:/i.test(t)) inCurrent = true;
+            continue;
+          }
+          if (!t) {
+            if (temps.length) break;
+            continue;
+          }
+          if (/^(Cached temperatures|Temperature static thresholds|HAL status|IsStatusOverride|Thermal Status|Current cooling|Cached cooling)/i.test(t)) break;
+          var mt = /^([A-Za-z0-9 _.\-()\/]+):\s*(-?\d+(?:\.\d+)?)/.exec(t);
+          if (mt) temps.push({ name: mt[1].trim(), value: parseFloat(mt[2]) });
+        }
+        if (!temps.length) {
+          var re = /^\s*(CPU\d*|GPU\d*|Battery|SKIN\d*|SOC|TPU)\s*:\s*(-?\d+(?:\.\d+)?)\s*$/gim;
+          var mm;
+          while ((mm = re.exec(text)) && temps.length < 12) {
+            temps.push({ name: mm[1], value: parseFloat(mm[2]) });
+          }
+        }
+        return { status: status, temps: temps };
+      }
+
+      function thermalStatusLabel(code) {
+        var names = {
+          0: 'Sin restricciones',
+          1: 'Ligero',
+          2: 'Moderado',
+          3: 'Severo',
+          4: 'Crítico',
+          5: 'Emergencia',
+          6: 'Apagado'
+        };
+        if (code == null) return 'Desconocido';
+        return (names[code] || ('Estado ' + code)) + ' (' + code + ')';
+      }
+
+      function parseBatteryDump(raw) {
+        var text = String(raw || '');
+        var out = { level: null, temp: null, status: null, health: null };
+        var m = /^\s*level:\s*(\d+)/mi.exec(text);
+        if (m) out.level = parseInt(m[1], 10);
+        m = /^\s*temperature:\s*(-?\d+)/mi.exec(text);
+        if (m) out.temp = parseInt(m[1], 10) / 10;
+        m = /^\s*status:\s*(\d+)/mi.exec(text);
+        if (m) out.status = parseInt(m[1], 10);
+        m = /^\s*health:\s*(\d+)/mi.exec(text);
+        if (m) out.health = parseInt(m[1], 10);
+        return out;
+      }
+
+      function batteryStatusLabel(code) {
+        var names = { 1: 'Desconocido', 2: 'Cargando', 3: 'Descargando', 4: 'No carga', 5: 'Completa' };
+        return names[code] || (code != null ? 'Estado ' + code : '');
+      }
+
+      function batteryHealthLabel(code) {
+        var names = { 1: 'Desconocido', 2: 'Bueno', 3: 'Sobrecalentado', 4: 'Muerto', 5: 'Sobrevoltaje', 6: 'Fallo', 7: 'Frío' };
+        return names[code] || (code != null ? 'Salud ' + code : '');
+      }
+
+      function readThermalDiagnostics() {
+        if (thermalBusy) return;
+        thermalBusy = true;
+        var btn = $('btn-thermal-read');
+        if (btn) btn.disabled = true;
+        var box = $('thermal-result');
+        box.textContent = 'Leyendo diagnóstico térmico…';
+        var pThermal = runLogged('dumpsys thermalservice');
+        var pBattery = runLogged('dumpsys battery');
+        Promise.all([pThermal, pBattery]).then(function (results) {
+          var thermalRes = results[0];
+          var batteryRes = results[1];
+          var thermal = parseThermalService(thermalRes.response || '');
+          var battery = parseBatteryDump(batteryRes.response || '');
+          var chips = [];
+          if (thermal.status != null) chips.push('Estado térmico: ' + thermalStatusLabel(thermal.status));
+          for (var i = 0; i < thermal.temps.length; i++) {
+            chips.push(thermal.temps[i].name + ': ' + thermalTempText(thermal.temps[i].value));
+          }
+          if (battery.level != null) chips.push('Nivel de batería: ' + battery.level + '%');
+          if (battery.temp != null) chips.push('Temp. batería: ' + battery.temp.toFixed(1) + ' °C');
+          if (battery.status != null) chips.push('Estado batería: ' + batteryStatusLabel(battery.status));
+          if (battery.health != null) chips.push('Salud batería: ' + batteryHealthLabel(battery.health));
+          var html = '';
+          if (chips.length) {
+            html += '<div class="thermal-chips">';
+            for (var j = 0; j < chips.length; j++) {
+              html += '<span class="anim-chip">' + esc(chips[j]) + '</span>';
+            }
+            html += '</div>';
+          }
+          var blocks = [];
+          if (thermal.status == null && !thermal.temps.length) {
+            var tBrief = String(thermalRes.response || '').replace(/\s+/g, ' ').trim();
+            if (tBrief.length > 700) tBrief = tBrief.slice(0, 700) + '…';
+            blocks.push('Thermalservice: ' + (tBrief || '(sin salida)'));
+          }
+          if (battery.level == null && battery.temp == null) {
+            var bBrief = String(batteryRes.response || '').replace(/\s+/g, ' ').trim();
+            if (bBrief.length > 500) bBrief = bBrief.slice(0, 500) + '…';
+            blocks.push('Batería: ' + (bBrief || '(sin salida)'));
+          }
+          if (blocks.length) {
+            html += '<div class="thermal-block">' + esc(blocks.join('\n\n')) + '</div>';
+          }
+          box.innerHTML = html || '<span class="tweak-desc">Sin datos térmicos disponibles.</span>';
+          if (thermalRes.ok || batteryRes.ok) toast('Diagnóstico térmico actualizado', 'ok');
+          else toast('No se pudieron leer los datos térmicos', 'err');
+        }).catch(function (err) {
+          box.textContent = normalizeError(err);
+          toast(normalizeError(err), 'err');
+        }).finally(function () {
+          thermalBusy = false;
+          if (btn) btn.disabled = false;
         });
       }
 
@@ -3835,6 +4503,11 @@
       $('device-overlay').addEventListener('click', closeDevice);
       $('extras-close').addEventListener('click', closeExtras);
       $('extras-overlay').addEventListener('click', closeExtras);
+      $('btn-status').addEventListener('click', openStatus);
+      $('status-close').addEventListener('click', closeStatus);
+      $('status-overlay').addEventListener('click', closeStatus);
+      $('status-refresh').addEventListener('click', refreshStatusPanel);
+      $('btn-thermal-read').addEventListener('click', readThermalDiagnostics);
 
       $('extras-body').addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('button[data-extra]') : null;
@@ -3865,6 +4538,10 @@
         }
         if (btn.classList.contains('hz-preset')) {
           applyRefreshRate(btn.getAttribute('data-hz'));
+          return;
+        }
+        if (btn.classList.contains('procs-preset')) {
+          applyProcessLimit(btn.getAttribute('data-procs'));
           return;
         }
         var id = btn.id;
@@ -3910,6 +4587,24 @@
           resetDensity();
         } else if (id === 'btn-hz-reset') {
           resetRefreshRate();
+        } else if (id === 'btn-perf-on') {
+          applyFixedPerformance(true);
+        } else if (id === 'btn-perf-off') {
+          applyFixedPerformance(false);
+        } else if (id === 'btn-renderer-vulkan') {
+          applyGpuRenderer('vulkan');
+        } else if (id === 'btn-renderer-opengl') {
+          applyGpuRenderer('opengl');
+        } else if (id === 'btn-msaa-on') {
+          applyMsaa(true);
+        } else if (id === 'btn-msaa-off') {
+          applyMsaa(false);
+        } else if (id === 'btn-procs-read') {
+          readProcessLimit();
+        } else if (id === 'btn-procs-apply') {
+          applyProcessLimit($('procs-custom').value);
+        } else if (id === 'btn-procs-reset') {
+          resetProcessLimit();
         }
       });
 
@@ -3952,6 +4647,7 @@
         if (ev.key === 'Escape') {
           if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
           else if (!$('log-sheet').classList.contains('hidden')) closeLog();
+          else if (!$('status-sheet').classList.contains('hidden')) closeStatus();
           else if (!$('device-sheet').classList.contains('hidden')) closeDevice();
           else if (!$('extras-sheet').classList.contains('hidden')) closeExtras();
         }
