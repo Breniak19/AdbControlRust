@@ -1541,28 +1541,34 @@
 
     .extras-sheet, .device-sheet {
       max-height: 88vh;
-    }
-
-    .device-sheet {
       height: 88vh;
+      overflow: visible;
     }
 
     @supports (height: 88dvh) {
-      .device-sheet {
+      .extras-sheet, .device-sheet {
         height: 88dvh;
         max-height: 88dvh;
       }
     }
 
     .extras-body, .device-body {
+      display: flex;
+      flex-direction: column;
       flex: 1 1 auto;
       min-height: 0;
+      max-height: 85vh;
+      max-height: 85dvh;
       overflow-y: auto;
+      overflow-x: hidden;
       overscroll-behavior: contain;
-      padding: 12px 14px calc(44px + env(safe-area-inset-bottom, 0px));
-      display: grid;
+      padding: 12px 14px 72px;
       gap: 11px;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .extras-body > *, .device-body > * {
+      flex: 0 0 auto;
     }
 
     .extras-body .inline-status, .device-body .inline-status {
@@ -1746,7 +1752,7 @@
 
     .tweak-exp {
       border-radius: 14px;
-      overflow: hidden;
+      overflow: visible;
       background: rgba(251, 191, 36, 0.045);
       border: 1px solid rgba(251, 191, 36, 0.34);
     }
