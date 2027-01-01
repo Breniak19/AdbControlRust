@@ -620,6 +620,21 @@
       background: rgba(251, 191, 36, 0.16);
     }
 
+    .profiles-btn {
+      width: auto;
+      padding: 0 10px;
+      font-size: 11.5px;
+      font-weight: 750;
+      color: #bfdbfe;
+      border-color: rgba(96, 165, 250, 0.3);
+      background: rgba(96, 165, 250, 0.08);
+    }
+
+    .profiles-btn:active {
+      color: #dbeafe;
+      background: rgba(96, 165, 250, 0.16);
+    }
+
     .icon-btn.danger {
       color: #fca5a5;
       border-color: rgba(248, 113, 113, 0.26);
@@ -1569,7 +1584,7 @@
       }
     }
 
-    .presets-sheet {
+    .presets-sheet, .profiles-sheet {
       height: 85vh;
       height: 85dvh;
       max-height: 85vh;
@@ -1577,7 +1592,7 @@
       overflow: visible;
     }
 
-    .extras-body, .device-body, .status-body, .presets-body {
+    .extras-body, .device-body, .status-body, .presets-body, .profiles-body {
       display: flex;
       flex-direction: column;
       flex: 1 1 auto;
@@ -1593,7 +1608,7 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .extras-body > *, .device-body > *, .status-body > *, .presets-body > * {
+    .extras-body > *, .device-body > *, .status-body > *, .presets-body > *, .profiles-body > * {
       flex: 0 0 auto;
     }
 
@@ -1786,7 +1801,255 @@
       white-space: pre-wrap;
     }
 
-    .extras-body .inline-status, .device-body .inline-status, .status-body .inline-status {
+    /* ---------- Configuration profiles ---------- */
+
+    .profiles-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profiles-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    .profile-new-btn {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .profiles-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .profile-card {
+      display: grid;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(5, 11, 17, 0.45);
+      border: 1px solid var(--line);
+    }
+
+    .profile-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .profile-card-info {
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 750;
+      color: #f1f7fb;
+      word-break: break-word;
+    }
+
+    .profile-counts {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .profile-summary {
+      margin-top: 3px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #99f6e4;
+      word-break: break-word;
+    }
+
+    .profile-date {
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--muted-2);
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .profile-actions .tweak-btn {
+      flex: 1 1 auto;
+    }
+
+    .profile-apply-btn {
+      flex: 2 1 auto;
+    }
+
+    .profile-form {
+      border-color: rgba(96, 165, 250, 0.28);
+      background: rgba(96, 165, 250, 0.04);
+    }
+
+    .profile-field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .profile-field > label {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+    }
+
+    .profile-settings {
+      display: grid;
+      gap: 8px;
+    }
+
+    .profile-setting {
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(5, 11, 17, 0.42);
+      border: 1px solid var(--line);
+    }
+
+    .profile-setting.is-off {
+      opacity: 0.72;
+    }
+
+    .profile-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .profile-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      accent-color: var(--accent);
+    }
+
+    .profile-check-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f7fb;
+    }
+
+    .profile-help {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .profile-help code {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #99f6e4;
+    }
+
+    .profile-setting-controls {
+      display: grid;
+      gap: 7px;
+    }
+
+    .profile-setting.is-off .profile-setting-controls {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .profile-select {
+      appearance: auto;
+      -webkit-appearance: menulist;
+    }
+
+    .profile-dns-quick {
+      gap: 6px;
+    }
+
+    .profile-dns-quick .tweak-btn {
+      min-height: 34px;
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+
+    .profile-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .profile-form-actions .tweak-btn {
+      flex: 1 1 auto;
+    }
+
+    .profiles-body.is-busy .profile-check,
+    .profiles-body.is-busy .profile-field,
+    .profiles-body.is-busy .profile-setting-controls {
+      pointer-events: none;
+    }
+
+    .profile-apply-modal {
+      max-height: 85vh;
+      max-height: 85dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .profile-apply-modal p {
+      margin-bottom: 12px;
+    }
+
+    .profile-apply-list {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 12px;
+      max-height: 38vh;
+      max-height: 38dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .profile-apply-item {
+      display: grid;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 11, 17, 0.45);
+      border: 1px solid var(--line);
+    }
+
+    .profile-apply-setting {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f7fb;
+    }
+
+    .profile-apply-cmd {
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: #99f6e4;
+      word-break: break-all;
+    }
+
+    .profile-apply-modal .tweak-warning {
+      margin: 0 0 14px;
+    }
+
+    .extras-body .inline-status, .device-body .inline-status, .status-body .inline-status, .presets-body .inline-status, .profiles-body .inline-status {
       margin: 0;
     }
 
@@ -2270,6 +2533,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"></circle></svg>
             </button>
             <button type="button" id="btn-presets" class="icon-btn presets-btn" aria-label="Presets de aplicaciones" title="Presets de apps">Presets</button>
+            <button type="button" id="btn-profiles" class="icon-btn profiles-btn" aria-label="Perfiles de configuración" title="Perfiles de configuración">Perfiles</button>
             <button type="button" id="btn-log" class="icon-btn" aria-label="Ver registro de comandos" title="Registro">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
               <span id="log-count" class="log-count hidden">0</span>
@@ -2664,6 +2928,261 @@
     </div>
   </section>
 
+  <!-- ============ PROFILES SHEET ============ -->
+  <div id="profiles-overlay" class="sheet-overlay hidden"></div>
+  <section id="profiles-sheet" class="sheet profiles-sheet hidden" aria-label="Perfiles de configuración">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Perfiles de configuración</h2>
+      <div class="sheet-head-actions">
+        <button type="button" id="profiles-close" class="sheet-action">Cerrar</button>
+      </div>
+    </div>
+    <div id="profiles-body" class="profiles-body">
+      <div id="profiles-status" class="inline-status hidden" role="status" aria-live="polite"></div>
+
+      <section class="tweak-section">
+        <div class="profiles-section-head">
+          <h3>Perfiles personalizados</h3>
+          <div class="profiles-head-actions">
+            <button type="button" id="btn-new-profile" class="tweak-btn accent profile-new-btn">Nuevo perfil</button>
+          </div>
+        </div>
+        <p class="tweak-desc">Crea perfiles como Rendimiento, Batería o Uso diario y elige exactamente qué ajustes incluir. Al aplicar, solo se cambiarán los ajustes marcados en ese perfil.</p>
+      </section>
+
+      <section id="profile-form-section" class="tweak-section profile-form hidden">
+        <h3 id="profile-form-title">Nuevo perfil</h3>
+        <p class="tweak-desc">Marca solo los ajustes que quieras incluir. Los ajustes sin marcar no se tocarán al aplicar el perfil.</p>
+        <div class="profile-field">
+          <label for="profile-name">Nombre del perfil</label>
+          <input id="profile-name" class="tweak-input" type="text" maxlength="40" placeholder="Ej. Rendimiento, Batería, Uso diario" autocomplete="off" autocapitalize="words" spellcheck="false">
+        </div>
+
+        <div class="profile-settings">
+          <div class="profile-setting" data-profile-setting="animation">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-anim-enabled">
+              <span class="profile-check-title">Escala de animaciones</span>
+            </label>
+            <p class="profile-help">Aplica el mismo valor a <code>window_animation_scale</code>, <code>transition_animation_scale</code> y <code>animator_duration_scale</code>.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-anim-value" class="tweak-input profile-select">
+                <option value="0">0</option>
+                <option value="0.25">0.25</option>
+                <option value="0.35">0.35</option>
+                <option value="0.5">0.5</option>
+                <option value="0.75">0.75</option>
+                <option value="1">1</option>
+                <option value="1.5">1.5</option>
+                <option value="custom">Personalizado…</option>
+              </select>
+              <input id="profile-anim-custom" class="tweak-input hidden" type="number" inputmode="decimal" min="0" max="10" step="0.05" placeholder="Valor numérico (0-10)">
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="performance">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-perf-enabled">
+              <span class="profile-check-title">Modo Rendimiento</span>
+            </label>
+            <p class="profile-help"><code>cmd power set-fixed-performance-mode-enabled true|false</code></p>
+            <div class="profile-setting-controls">
+              <select id="profile-perf-value" class="tweak-input profile-select">
+                <option value="true">true (activar)</option>
+                <option value="false">false (desactivar)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="gpu">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-gpu-enabled">
+              <span class="profile-check-title">Motor gráfico GPU</span>
+            </label>
+            <p class="profile-help"><code>setprop debug.hwui.renderer skiavk|skiagl</code></p>
+            <div class="profile-setting-controls">
+              <select id="profile-gpu-value" class="tweak-input profile-select">
+                <option value="skiavk">skiavk (Skia Vulkan)</option>
+                <option value="skiagl">skiagl (Skia OpenGL)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="msaa">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-msaa-enabled">
+              <span class="profile-check-title">4x MSAA</span>
+            </label>
+            <p class="profile-help"><code>setprop debug.egl.force_msaa 1|0</code></p>
+            <div class="profile-setting-controls">
+              <select id="profile-msaa-value" class="tweak-input profile-select">
+                <option value="1">1 (activar 4x MSAA)</option>
+                <option value="0">0 (desactivar)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="doze">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-doze-enabled">
+              <span class="profile-check-title">Modo Doze</span>
+            </label>
+            <p class="profile-help"><code>dumpsys deviceidle force-idle|unforce</code></p>
+            <div class="profile-setting-controls">
+              <select id="profile-doze-value" class="tweak-input profile-select">
+                <option value="force-idle">force-idle (activar Doze)</option>
+                <option value="unforce">unforce (salir de Doze)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="processLimit">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-procs-enabled">
+              <span class="profile-check-title">Límite de procesos en caché</span>
+            </label>
+            <p class="profile-help">Numérico entre 1 y 512, o <code>restaurar</code> para borrar el valor personalizado de <code>activity_manager_constants</code>.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-procs-value" class="tweak-input profile-select">
+                <option value="restore">restaurar (predeterminado)</option>
+                <option value="4">4</option>
+                <option value="8">8</option>
+                <option value="16">16</option>
+                <option value="32">32</option>
+                <option value="custom">Personalizado…</option>
+              </select>
+              <input id="profile-procs-custom" class="tweak-input hidden" type="number" inputmode="numeric" min="1" max="512" step="1" placeholder="Procesos en caché (1-512)">
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="refreshRate">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-refresh-enabled">
+              <span class="profile-check-title">Tasa de refresco</span>
+            </label>
+            <p class="profile-help">Aplica <code>min_refresh_rate</code> y <code>peak_refresh_rate</code>, o restaura ambos valores.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-refresh-value" class="tweak-input profile-select">
+                <option value="60">60 Hz</option>
+                <option value="90">90 Hz</option>
+                <option value="120">120 Hz</option>
+                <option value="restore">restaurar (predeterminado)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="dns">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-dns-enabled">
+              <span class="profile-check-title">DNS privado</span>
+            </label>
+            <p class="profile-help">Modo <code>off</code>, <code>opportunistic</code> o <code>hostname</code> con servidor personalizado.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-dns-value" class="tweak-input profile-select">
+                <option value="off">off (desactivado)</option>
+                <option value="opportunistic">opportunistic (automático)</option>
+                <option value="hostname">hostname (servidor personalizado)</option>
+              </select>
+              <input id="profile-dns-host" class="tweak-input hidden" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hostname DNS (ej. dns.adguard-dns.com)">
+              <div id="profile-dns-quick" class="tweak-grid profile-dns-quick hidden">
+                <button type="button" class="tweak-btn" data-profile-dns-host="dns.adguard-dns.com">AdGuard</button>
+                <button type="button" class="tweak-btn" data-profile-dns-host="1dot1dot1dot1.cloudflare-dns.com">Cloudflare</button>
+                <button type="button" class="tweak-btn" data-profile-dns-host="dns.google">Google</button>
+                <button type="button" class="tweak-btn" data-profile-dns-host="dns.quad9.net">Quad9</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="resolution">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-res-enabled">
+              <span class="profile-check-title">Resolución (Experimental)</span>
+            </label>
+            <p class="profile-help"><code>wm size &lt;W&gt;x&lt;H&gt;</code> o <code>wm size reset</code>. Un valor incompatible puede afectar la interfaz.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-res-mode" class="tweak-input profile-select">
+                <option value="custom">Personalizada</option>
+                <option value="reset">restaurar (reset)</option>
+              </select>
+              <div id="profile-res-inputs" class="res-inputs">
+                <input id="profile-res-width" class="tweak-input" type="number" inputmode="numeric" min="100" max="10000" placeholder="Ancho">
+                <span>×</span>
+                <input id="profile-res-height" class="tweak-input" type="number" inputmode="numeric" min="100" max="10000" placeholder="Alto">
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="density">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-dpi-enabled">
+              <span class="profile-check-title">DPI (Experimental)</span>
+            </label>
+            <p class="profile-help"><code>wm density &lt;D&gt;</code> o <code>wm density reset</code>. Un valor incompatible puede afectar la interfaz.</p>
+            <div class="profile-setting-controls">
+              <select id="profile-dpi-mode" class="tweak-input profile-select">
+                <option value="custom">Personalizado</option>
+                <option value="reset">restaurar (reset)</option>
+              </select>
+              <input id="profile-dpi-custom" class="tweak-input" type="number" inputmode="numeric" min="80" max="2000" step="1" placeholder="DPI (80-2000)">
+            </div>
+          </div>
+
+          <div class="profile-setting" data-profile-setting="trimCache">
+            <label class="profile-check">
+              <input type="checkbox" id="profile-trim-enabled">
+              <span class="profile-check-title">Limpiar caché al aplicar</span>
+            </label>
+            <p class="profile-help">Ejecuta <code>pm trim-caches 999G</code> y actualiza la barra de RAM al finalizar.</p>
+            <div class="profile-setting-controls"></div>
+          </div>
+        </div>
+
+        <div class="profile-form-actions">
+          <button type="button" id="btn-save-profile" class="tweak-btn accent">Guardar perfil</button>
+          <button type="button" id="btn-cancel-profile" class="tweak-btn">Cancelar</button>
+        </div>
+        <div id="profile-form-status" class="tweak-info">Marca al menos un ajuste e indica un nombre para guardar el perfil.</div>
+      </section>
+
+      <section class="tweak-section">
+        <div class="profiles-section-head">
+          <h3>Perfiles guardados</h3>
+          <div class="profiles-head-actions">
+            <button type="button" id="profiles-export" class="sheet-action">Exportar</button>
+            <button type="button" id="profiles-import" class="sheet-action">Importar</button>
+          </div>
+        </div>
+        <p class="tweak-desc">Cada perfil guarda su propia selección de ajustes y valores. Al tocar «Aplicar» se muestra primero la lista exacta de comandos.</p>
+        <div id="profiles-transfer" class="presets-transfer hidden">
+          <div id="profiles-transfer-label" class="tweak-desc"></div>
+          <textarea id="profiles-json" class="preset-json" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="tweak-row">
+            <button type="button" id="profiles-json-copy" class="tweak-btn accent hidden">Copiar JSON</button>
+            <button type="button" id="profiles-json-import" class="tweak-btn accent hidden">Importar JSON</button>
+            <button type="button" id="profiles-json-close" class="tweak-btn">Cerrar</button>
+          </div>
+        </div>
+        <div id="profiles-list" class="profiles-list"></div>
+        <div id="profiles-progress" class="tweak-info presets-progress">Sin ejecutar.</div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE APPLY CONFIRM MODAL ============ -->
+  <div id="profile-apply-overlay" class="modal-overlay hidden">
+    <div class="modal profile-apply-modal" role="dialog" aria-modal="true" aria-labelledby="profile-apply-title">
+      <h2 id="profile-apply-title">Aplicar perfil</h2>
+      <p id="profile-apply-desc"></p>
+      <div id="profile-apply-list" class="profile-apply-list"></div>
+      <div class="tweak-warning">Se ejecutará en secuencia solo lo incluido en este perfil. Cada comando quedará registrado en el log.</div>
+      <div class="modal-actions">
+        <button type="button" id="profile-apply-cancel" class="btn btn-ghost">Cancelar</button>
+        <button type="button" id="profile-apply-ok" class="btn btn-primary">Aplicar perfil</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ PRESET APPLY PREVIEW MODAL ============ -->
   <div id="preset-preview-overlay" class="modal-overlay hidden">
     <div class="modal preset-preview-modal" role="dialog" aria-modal="true" aria-labelledby="preset-preview-title">
@@ -2790,6 +3309,10 @@
       var presetsBusy = false;
       var presets = [];
       var pendingPresetApply = null;
+      var profiles = [];
+      var profilesBusy = false;
+      var editingProfileId = null;
+      var pendingProfileApply = null;
       var devicePhysicalSize = null;
 
       /* ---------- Connect screen ---------- */
@@ -3034,6 +3557,7 @@
       function showConnectScreen() {
         closeLog();
         closePresets();
+        closeProfiles();
         closeConfirm(false);
         stopMemoryPolling();
         $('mem-bar').classList.add('hidden');
@@ -3494,6 +4018,7 @@
         closeDevice();
         closeStatus();
         closePresets();
+        closeProfiles();
         renderLogs();
         $('log-overlay').classList.remove('hidden');
         $('log-sheet').classList.remove('hidden');
@@ -3594,6 +4119,7 @@
         closeDevice();
         closeStatus();
         closePresets();
+        closeProfiles();
         var label = prettyPackageName(pkg);
         for (var i = 0; i < packages.length; i++) {
           if (packages[i].name === pkg) {
@@ -3859,6 +4385,7 @@
         closeExtras();
         closeStatus();
         closePresets();
+        closeProfiles();
         setPanelStatus('device-status', '', 'info');
         $('exp-details').open = true;
         $('device-overlay').classList.remove('hidden');
@@ -4509,6 +5036,7 @@
         closeExtras();
         closeDevice();
         closeStatus();
+        closeProfiles();
         closePresetPreview();
         setPanelStatus('presets-status', '', 'info');
         $('presets-transfer').classList.add('hidden');
@@ -4863,6 +5391,895 @@
         toast('Presets importados', 'ok');
       }
 
+      /* ---------- Configuration profiles ---------- */
+
+      var PROFILES_KEY = 'adbcontrol.profiles.v1';
+
+      function makeProfileId() {
+        return 'profile_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function validDnsHost(host) {
+        var h = String(host == null ? '' : host).trim();
+        return !!h && /^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/.test(h) && h.indexOf('..') === -1;
+      }
+
+      function emptyProfileSettings() {
+        return {
+          animation: { enabled: false, value: '1' },
+          performance: { enabled: false, value: 'false' },
+          gpu: { enabled: false, value: 'skiagl' },
+          msaa: { enabled: false, value: '0' },
+          doze: { enabled: false, value: 'unforce' },
+          processLimit: { enabled: false, value: 'restore' },
+          refreshRate: { enabled: false, value: '60' },
+          dns: { enabled: false, value: 'off', host: '' },
+          resolution: { enabled: false, mode: 'reset', width: '', height: '' },
+          density: { enabled: false, mode: 'reset', dpi: '' },
+          trimCache: { enabled: false }
+        };
+      }
+
+      function normalizeAnimValue(raw, fallback) {
+        if (raw == null) return fallback;
+        var s = String(raw).trim().replace(',', '.');
+        if (!/^\d+(\.\d+)?$/.test(s)) return fallback;
+        var n = parseFloat(s);
+        if (!isFinite(n) || n < 0 || n > 10) return fallback;
+        return String(n);
+      }
+
+      function normalizeProcessLimit(raw, fallback) {
+        if (raw == null) return fallback;
+        var s = String(raw).trim();
+        if (s === 'restore' || s === 'restaurar') return 'restore';
+        if (/^\d+$/.test(s)) {
+          var n = parseInt(s, 10);
+          if (n >= 1 && n <= 512) return String(n);
+        }
+        return fallback;
+      }
+
+      function sanitizeProfileSettings(raw) {
+        var out = emptyProfileSettings();
+        if (!raw || typeof raw !== 'object') return out;
+        var a = raw.animation;
+        if (a && typeof a === 'object') {
+          out.animation.enabled = a.enabled === true;
+          out.animation.value = normalizeAnimValue(a.value, '1');
+        }
+        var p = raw.performance;
+        if (p && typeof p === 'object') {
+          out.performance.enabled = p.enabled === true;
+          out.performance.value = (p.value === true || String(p.value) === 'true') ? 'true' : 'false';
+        }
+        var g = raw.gpu;
+        if (g && typeof g === 'object') {
+          out.gpu.enabled = g.enabled === true;
+          var gv = String(g.value == null ? '' : g.value);
+          out.gpu.value = (gv === 'skiavk' || gv === 'vulkan') ? 'skiavk' : 'skiagl';
+        }
+        var m = raw.msaa;
+        if (m && typeof m === 'object') {
+          out.msaa.enabled = m.enabled === true;
+          out.msaa.value = (m.value === 1 || m.value === true || String(m.value) === '1') ? '1' : '0';
+        }
+        var d = raw.doze;
+        if (d && typeof d === 'object') {
+          out.doze.enabled = d.enabled === true;
+          out.doze.value = String(d.value) === 'force-idle' ? 'force-idle' : 'unforce';
+        }
+        var pl = raw.processLimit;
+        if (pl && typeof pl === 'object') {
+          out.processLimit.enabled = pl.enabled === true;
+          out.processLimit.value = normalizeProcessLimit(pl.value, 'restore');
+        }
+        var rr = raw.refreshRate;
+        if (rr && typeof rr === 'object') {
+          out.refreshRate.enabled = rr.enabled === true;
+          var rv = String(rr.value == null ? '' : rr.value);
+          out.refreshRate.value = (rv === '60' || rv === '90' || rv === '120' || rv === 'restore') ? rv : '60';
+        }
+        var dns = raw.dns;
+        if (dns && typeof dns === 'object') {
+          out.dns.enabled = dns.enabled === true;
+          var dv = String(dns.value == null ? '' : dns.value);
+          out.dns.value = (dv === 'off' || dv === 'opportunistic' || dv === 'hostname') ? dv : 'off';
+          var host = String(dns.host == null ? '' : dns.host).trim().slice(0, 253);
+          out.dns.host = validDnsHost(host) ? host : '';
+        }
+        var res = raw.resolution;
+        if (res && typeof res === 'object') {
+          out.resolution.enabled = res.enabled === true;
+          out.resolution.mode = String(res.mode) === 'custom' ? 'custom' : 'reset';
+          var rw = String(res.width == null ? '' : res.width).trim();
+          var rh = String(res.height == null ? '' : res.height).trim();
+          out.resolution.width = /^\d+$/.test(rw) ? rw : '';
+          out.resolution.height = /^\d+$/.test(rh) ? rh : '';
+        }
+        var den = raw.density;
+        if (den && typeof den === 'object') {
+          out.density.enabled = den.enabled === true;
+          out.density.mode = String(den.mode) === 'custom' ? 'custom' : 'reset';
+          var dpi = String(den.dpi == null ? '' : den.dpi).trim();
+          out.density.dpi = /^\d+$/.test(dpi) ? dpi : '';
+        }
+        var tc = raw.trimCache;
+        if (tc && typeof tc === 'object') out.trimCache.enabled = tc.enabled === true;
+        return out;
+      }
+
+      function sanitizeProfile(raw, usedIds) {
+        if (!raw || typeof raw !== 'object') return null;
+        var name = String(raw.name == null ? '' : raw.name).trim().slice(0, 80);
+        if (!name) return null;
+        var id = typeof raw.id === 'string' && /^[A-Za-z0-9_-]+$/.test(raw.id) ? raw.id.slice(0, 80) : '';
+        if (!id || (usedIds && usedIds[id])) {
+          do {
+            id = makeProfileId();
+          } while (usedIds && usedIds[id]);
+        }
+        var updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : new Date().toISOString();
+        return {
+          id: id,
+          name: name,
+          updatedAt: updatedAt,
+          settings: sanitizeProfileSettings(raw.settings)
+        };
+      }
+
+      function loadProfiles() {
+        try {
+          var raw = window.localStorage.getItem(PROFILES_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          var used = {};
+          var out = [];
+          for (var i = 0; i < parsed.length; i++) {
+            var profile = sanitizeProfile(parsed[i], used);
+            if (!profile) continue;
+            used[profile.id] = true;
+            out.push(profile);
+          }
+          return out;
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistProfiles() {
+        try {
+          window.localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function profileEnabledLabels(settings) {
+        var s = settings || {};
+        var labels = [];
+        function on(key) { return !!(s[key] && s[key].enabled); }
+        if (on('animation')) labels.push('Animación');
+        if (on('performance')) labels.push('Rendimiento');
+        if (on('gpu')) labels.push('GPU');
+        if (on('msaa')) labels.push('MSAA');
+        if (on('doze')) labels.push('Doze');
+        if (on('processLimit')) labels.push('Procesos');
+        if (on('refreshRate')) labels.push('Refresco');
+        if (on('dns')) labels.push('DNS');
+        if (on('resolution')) labels.push('Resolución');
+        if (on('density')) labels.push('DPI');
+        if (on('trimCache')) labels.push('Caché');
+        return labels;
+      }
+
+      function enabledSettingCount(settings) {
+        return profileEnabledLabels(settings).length;
+      }
+
+      function profileSettingCount(profile) {
+        return enabledSettingCount(profile && profile.settings);
+      }
+
+      function renderProfiles() {
+        var wrap = $('profiles-list');
+        if (!profiles.length) {
+          wrap.innerHTML = '<div class="presets-empty">Aún no hay perfiles guardados. Toca «Nuevo perfil» o importa un JSON.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < profiles.length; i++) {
+          var p = profiles[i];
+          var labels = profileEnabledLabels(p.settings);
+          var count = labels.length;
+          var date = formatPresetDate(p.updatedAt);
+          html += '<div class="profile-card">' +
+            '<div class="profile-card-top"><div class="profile-card-info">' +
+              '<div class="profile-name">' + esc(p.name) + '</div>' +
+              '<div class="profile-counts">' + count + (count === 1 ? ' ajuste' : ' ajustes') + '</div>' +
+              (labels.length ? '<div class="profile-summary">' + esc(labels.join(' · ')) + '</div>' : '') +
+              (date ? '<div class="profile-date">' + esc(date) + '</div>' : '') +
+            '</div></div>' +
+            '<div class="profile-actions">' +
+              '<button type="button" class="tweak-btn accent profile-apply-btn" data-profile-action="apply" data-profile-index="' + i + '">Aplicar</button>' +
+              '<button type="button" class="tweak-btn" data-profile-action="edit" data-profile-index="' + i + '">Editar</button>' +
+              '<button type="button" class="tweak-btn danger" data-profile-action="delete" data-profile-index="' + i + '">Eliminar</button>' +
+            '</div>' +
+          '</div>';
+        }
+        wrap.innerHTML = html;
+      }
+
+      function openProfiles() {
+        closeLog();
+        closeExtras();
+        closeDevice();
+        closeStatus();
+        closePresets();
+        closeProfileApplyPreview();
+        closeProfileForm();
+        $('profiles-transfer').classList.add('hidden');
+        $('profiles-json').value = '';
+        if (!profilesBusy) {
+          setProfilesBusyUi(false);
+          setPanelStatus('profiles-status', '', 'info');
+          $('profiles-progress').textContent = 'Sin ejecutar.';
+        }
+        renderProfiles();
+        $('profiles-overlay').classList.remove('hidden');
+        $('profiles-sheet').classList.remove('hidden');
+        var body = $('profiles-body');
+        if (body) body.scrollTop = 0;
+      }
+
+      function closeProfiles() {
+        $('profiles-overlay').classList.add('hidden');
+        $('profiles-sheet').classList.add('hidden');
+        closeProfileApplyPreview();
+      }
+
+      function closeProfileApplyPreview() {
+        $('profile-apply-overlay').classList.add('hidden');
+        pendingProfileApply = null;
+      }
+
+      function setProfilesBusyUi(busy) {
+        profilesBusy = busy;
+        setContainerDisabled('profiles-body', busy);
+        var body = $('profiles-body');
+        if (body) body.classList.toggle('is-busy', busy);
+      }
+
+      function setProfileFormStatus(msg) {
+        var el = $('profile-form-status');
+        if (el) el.textContent = msg;
+      }
+
+      function syncProfileFormState() {
+        if (!$('profile-form-section')) return;
+        $('profile-anim-custom').classList.toggle('hidden', $('profile-anim-value').value !== 'custom');
+        $('profile-procs-custom').classList.toggle('hidden', $('profile-procs-value').value !== 'custom');
+        var hostMode = $('profile-dns-value').value === 'hostname';
+        $('profile-dns-host').classList.toggle('hidden', !hostMode);
+        $('profile-dns-quick').classList.toggle('hidden', !hostMode);
+        $('profile-res-inputs').classList.toggle('hidden', $('profile-res-mode').value !== 'custom');
+        $('profile-dpi-custom').classList.toggle('hidden', $('profile-dpi-mode').value !== 'custom');
+        var settingsEls = $('profile-form-section').querySelectorAll('.profile-setting');
+        for (var i = 0; i < settingsEls.length; i++) {
+          var el = settingsEls[i];
+          var cb = el.querySelector('.profile-check input[type="checkbox"]');
+          el.classList.toggle('is-off', !(cb && cb.checked));
+        }
+      }
+
+      function writeProfileSettingsToForm(settings) {
+        var s = sanitizeProfileSettings(settings);
+        $('profile-anim-enabled').checked = s.animation.enabled;
+        var animPresets = ['0', '0.25', '0.35', '0.5', '0.75', '1', '1.5'];
+        if (animPresets.indexOf(s.animation.value) !== -1) {
+          $('profile-anim-value').value = s.animation.value;
+          $('profile-anim-custom').value = '';
+        } else {
+          $('profile-anim-value').value = 'custom';
+          $('profile-anim-custom').value = s.animation.value;
+        }
+        $('profile-perf-enabled').checked = s.performance.enabled;
+        $('profile-perf-value').value = s.performance.value;
+        $('profile-gpu-enabled').checked = s.gpu.enabled;
+        $('profile-gpu-value').value = s.gpu.value;
+        $('profile-msaa-enabled').checked = s.msaa.enabled;
+        $('profile-msaa-value').value = s.msaa.value;
+        $('profile-doze-enabled').checked = s.doze.enabled;
+        $('profile-doze-value').value = s.doze.value;
+        $('profile-procs-enabled').checked = s.processLimit.enabled;
+        var procsPresets = ['restore', '4', '8', '16', '32'];
+        if (procsPresets.indexOf(s.processLimit.value) !== -1) {
+          $('profile-procs-value').value = s.processLimit.value;
+          $('profile-procs-custom').value = '';
+        } else {
+          $('profile-procs-value').value = 'custom';
+          $('profile-procs-custom').value = s.processLimit.value;
+        }
+        $('profile-refresh-enabled').checked = s.refreshRate.enabled;
+        $('profile-refresh-value').value = s.refreshRate.value;
+        $('profile-dns-enabled').checked = s.dns.enabled;
+        $('profile-dns-value').value = s.dns.value;
+        $('profile-dns-host').value = s.dns.host;
+        $('profile-res-enabled').checked = s.resolution.enabled;
+        $('profile-res-mode').value = s.resolution.mode;
+        $('profile-res-width').value = s.resolution.width;
+        $('profile-res-height').value = s.resolution.height;
+        $('profile-dpi-enabled').checked = s.density.enabled;
+        $('profile-dpi-mode').value = s.density.mode;
+        $('profile-dpi-custom').value = s.density.dpi;
+        $('profile-trim-enabled').checked = s.trimCache.enabled;
+        syncProfileFormState();
+      }
+
+      function resetProfileFormControls() {
+        $('profile-name').value = '';
+        writeProfileSettingsToForm(emptyProfileSettings());
+      }
+
+      function scrollToProfileForm() {
+        var form = $('profile-form-section');
+        if (!form) return;
+        try {
+          if (typeof form.scrollIntoView === 'function') {
+            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } catch (err) {
+          try { form.scrollIntoView(); } catch (err2) {}
+        }
+      }
+
+      function openNewProfileForm() {
+        if (profilesBusy) return;
+        editingProfileId = null;
+        $('profile-form-title').textContent = 'Nuevo perfil';
+        resetProfileFormControls();
+        setProfileFormStatus('Marca al menos un ajuste e indica un nombre para guardar el perfil.');
+        $('profile-form-section').classList.remove('hidden');
+        scrollToProfileForm();
+      }
+
+      function openEditProfile(profile) {
+        if (profilesBusy || !profile) return;
+        editingProfileId = profile.id;
+        $('profile-form-title').textContent = 'Editar perfil';
+        $('profile-name').value = profile.name;
+        writeProfileSettingsToForm(profile.settings);
+        setProfileFormStatus('Modifica los ajustes y toca «Guardar perfil» para actualizar este perfil.');
+        $('profile-form-section').classList.remove('hidden');
+        scrollToProfileForm();
+      }
+
+      function closeProfileForm() {
+        var form = $('profile-form-section');
+        if (form) form.classList.add('hidden');
+        editingProfileId = null;
+        setProfileFormStatus('Marca al menos un ajuste e indica un nombre para guardar el perfil.');
+      }
+
+      function readProfileSettingsFromForm() {
+        var s = emptyProfileSettings();
+
+        var animEnabled = $('profile-anim-enabled').checked;
+        var animRaw = $('profile-anim-value').value === 'custom' ? $('profile-anim-custom').value : $('profile-anim-value').value;
+        var animVal = normalizeAnimValue(animRaw, null);
+        if (animEnabled && animVal === null) throw new Error('Escala de animación inválida (0-10).');
+        s.animation = { enabled: animEnabled, value: animVal !== null ? animVal : '1' };
+
+        s.performance = {
+          enabled: $('profile-perf-enabled').checked,
+          value: $('profile-perf-value').value === 'true' ? 'true' : 'false'
+        };
+        s.gpu = {
+          enabled: $('profile-gpu-enabled').checked,
+          value: $('profile-gpu-value').value === 'skiavk' ? 'skiavk' : 'skiagl'
+        };
+        s.msaa = {
+          enabled: $('profile-msaa-enabled').checked,
+          value: $('profile-msaa-value').value === '1' ? '1' : '0'
+        };
+        s.doze = {
+          enabled: $('profile-doze-enabled').checked,
+          value: $('profile-doze-value').value === 'force-idle' ? 'force-idle' : 'unforce'
+        };
+
+        var procsEnabled = $('profile-procs-enabled').checked;
+        var procsRaw = $('profile-procs-value').value === 'custom' ? $('profile-procs-custom').value : $('profile-procs-value').value;
+        var procsVal = normalizeProcessLimit(procsRaw, null);
+        if (procsEnabled && procsVal === null) throw new Error('Límite de procesos inválido (1-512).');
+        s.processLimit = { enabled: procsEnabled, value: procsVal !== null ? procsVal : 'restore' };
+
+        var refreshVal = $('profile-refresh-value').value;
+        if (['60', '90', '120', 'restore'].indexOf(refreshVal) === -1) refreshVal = '60';
+        s.refreshRate = { enabled: $('profile-refresh-enabled').checked, value: refreshVal };
+
+        var dnsEnabled = $('profile-dns-enabled').checked;
+        var dnsMode = $('profile-dns-value').value;
+        if (['off', 'opportunistic', 'hostname'].indexOf(dnsMode) === -1) dnsMode = 'off';
+        var dnsHost = String($('profile-dns-host').value || '').trim();
+        if (dnsEnabled && dnsMode === 'hostname' && !validDnsHost(dnsHost)) {
+          throw new Error('Hostname DNS inválido. Ejemplo: dns.adguard-dns.com');
+        }
+        s.dns = { enabled: dnsEnabled, value: dnsMode, host: validDnsHost(dnsHost) ? dnsHost : '' };
+
+        var resEnabled = $('profile-res-enabled').checked;
+        var resMode = $('profile-res-mode').value === 'custom' ? 'custom' : 'reset';
+        var rw = String($('profile-res-width').value || '').trim();
+        var rh = String($('profile-res-height').value || '').trim();
+        if (resEnabled && resMode === 'custom') {
+          if (!/^\d+$/.test(rw) || !/^\d+$/.test(rh)) throw new Error('Resolución inválida: usa ancho y alto numéricos.');
+          var rwn = parseInt(rw, 10);
+          var rhn = parseInt(rh, 10);
+          if (rwn < 100 || rhn < 100 || rwn > 10000 || rhn > 10000) throw new Error('Resolución fuera de rango (100-10000).');
+          rw = String(rwn);
+          rh = String(rhn);
+        } else {
+          if (!/^\d+$/.test(rw)) rw = '';
+          if (!/^\d+$/.test(rh)) rh = '';
+        }
+        s.resolution = { enabled: resEnabled, mode: resMode, width: rw, height: rh };
+
+        var dpiEnabled = $('profile-dpi-enabled').checked;
+        var dpiMode = $('profile-dpi-mode').value === 'custom' ? 'custom' : 'reset';
+        var dpiRaw = String($('profile-dpi-custom').value || '').trim();
+        if (dpiEnabled && dpiMode === 'custom') {
+          if (!/^\d+$/.test(dpiRaw)) throw new Error('DPI inválido: usa un número entero.');
+          var dpi = parseInt(dpiRaw, 10);
+          if (dpi < 80 || dpi > 2000) throw new Error('DPI fuera de rango (80-2000).');
+          dpiRaw = String(dpi);
+        } else if (!/^\d+$/.test(dpiRaw)) {
+          dpiRaw = '';
+        }
+        s.density = { enabled: dpiEnabled, mode: dpiMode, dpi: dpiRaw };
+
+        s.trimCache = { enabled: $('profile-trim-enabled').checked };
+
+        if (enabledSettingCount(s) === 0) throw new Error('Marca al menos un ajuste para guardar el perfil.');
+        return s;
+      }
+
+      function saveProfileFromForm() {
+        if (profilesBusy) return;
+        var nameInput = $('profile-name');
+        var name = String(nameInput.value || '').trim().slice(0, 40);
+        if (!name) {
+          var emptyMsg = 'Escribe un nombre para el perfil.';
+          setProfileFormStatus(emptyMsg);
+          setPanelStatus('profiles-status', emptyMsg, 'error');
+          toast(emptyMsg, 'err');
+          nameInput.focus();
+          return;
+        }
+        var settings;
+        try {
+          settings = readProfileSettingsFromForm();
+        } catch (err) {
+          var validMsg = normalizeError(err);
+          setProfileFormStatus(validMsg);
+          setPanelStatus('profiles-status', validMsg, 'error');
+          toast(validMsg, 'err');
+          return;
+        }
+        var now = new Date().toISOString();
+        var prev = profiles.slice();
+        var updatedId = editingProfileId;
+        var editIndex = -1;
+        if (updatedId) {
+          for (var i = 0; i < profiles.length; i++) {
+            if (profiles[i].id === updatedId) {
+              editIndex = i;
+              break;
+            }
+          }
+        }
+        if (editIndex !== -1) {
+          profiles[editIndex] = { id: updatedId, name: name, updatedAt: now, settings: settings };
+        } else {
+          updatedId = null;
+          var used = {};
+          for (var j = 0; j < profiles.length; j++) used[profiles[j].id] = true;
+          var id = makeProfileId();
+          while (used[id]) id = makeProfileId();
+          profiles.push({ id: id, name: name, updatedAt: now, settings: settings });
+        }
+        if (!persistProfiles()) {
+          profiles = prev;
+          var saveErr = 'No se pudo guardar el perfil en localStorage.';
+          setProfileFormStatus(saveErr);
+          setPanelStatus('profiles-status', saveErr, 'error');
+          toast(saveErr, 'err');
+          return;
+        }
+        var wasEdit = editIndex !== -1;
+        var count = enabledSettingCount(settings);
+        renderProfiles();
+        closeProfileForm();
+        var msg = 'Perfil «' + name + '» ' + (wasEdit ? 'actualizado' : 'guardado') + ' (' +
+          count + (count === 1 ? ' ajuste' : ' ajustes') + ').';
+        $('profiles-progress').textContent = msg;
+        setPanelStatus('profiles-status', msg, 'success');
+        toast(wasEdit ? 'Perfil actualizado' : 'Perfil guardado', 'ok');
+      }
+
+      function buildProfilePlan(profile) {
+        var s = sanitizeProfileSettings(profile && profile.settings);
+        var items = [];
+        var refreshRam = false;
+
+        if (s.animation.enabled) {
+          var scale = normalizeAnimValue(s.animation.value, null);
+          if (scale === null) throw new Error('Escala de animación inválida en este perfil.');
+          items.push({
+            setting: 'Escala de animaciones (' + scale + 'x)',
+            commands: [
+              'settings put global window_animation_scale ' + scale,
+              'settings put global transition_animation_scale ' + scale,
+              'settings put global animator_duration_scale ' + scale
+            ]
+          });
+        }
+        if (s.performance.enabled) {
+          var perf = s.performance.value === 'true' ? 'true' : 'false';
+          items.push({
+            setting: 'Modo Rendimiento (' + perf + ')',
+            commands: ['cmd power set-fixed-performance-mode-enabled ' + perf]
+          });
+        }
+        if (s.gpu.enabled) {
+          var gpu = s.gpu.value === 'skiavk' ? 'skiavk' : 'skiagl';
+          items.push({
+            setting: 'Motor gráfico GPU (' + gpu + ')',
+            commands: ['setprop debug.hwui.renderer ' + gpu]
+          });
+        }
+        if (s.msaa.enabled) {
+          var msaa = s.msaa.value === '1' ? '1' : '0';
+          items.push({
+            setting: '4x MSAA (' + msaa + ')',
+            commands: ['setprop debug.egl.force_msaa ' + msaa]
+          });
+        }
+        if (s.doze.enabled) {
+          var doze = s.doze.value === 'force-idle' ? 'force-idle' : 'unforce';
+          items.push({
+            setting: 'Modo Doze (' + doze + ')',
+            commands: ['dumpsys deviceidle ' + doze]
+          });
+        }
+        if (s.processLimit.enabled) {
+          refreshRam = true;
+          var pl = normalizeProcessLimit(s.processLimit.value, null);
+          if (pl === null) throw new Error('Límite de procesos inválido en este perfil.');
+          if (pl === 'restore') {
+            items.push({
+              setting: 'Límite de procesos (restaurar)',
+              commands: ['settings delete global activity_manager_constants']
+            });
+          } else {
+            items.push({
+              setting: 'Límite de procesos (' + pl + ')',
+              commands: ['settings put global activity_manager_constants max_cached_processes=' + pl]
+            });
+          }
+        }
+        if (s.refreshRate.enabled) {
+          var hz = s.refreshRate.value;
+          if (hz === 'restore') {
+            items.push({
+              setting: 'Tasa de refresco (restaurar)',
+              commands: [
+                'settings delete system min_refresh_rate',
+                'settings delete system peak_refresh_rate'
+              ]
+            });
+          } else {
+            if (['60', '90', '120'].indexOf(hz) === -1) throw new Error('Tasa de refresco inválida en este perfil.');
+            items.push({
+              setting: 'Tasa de refresco (' + hz + ' Hz)',
+              commands: [
+                'settings put system min_refresh_rate ' + hz + '.0',
+                'settings put system peak_refresh_rate ' + hz + '.0'
+              ]
+            });
+          }
+        }
+        if (s.dns.enabled) {
+          var mode = s.dns.value;
+          if (mode === 'off' || mode === 'opportunistic') {
+            items.push({
+              setting: 'DNS privado (' + mode + ')',
+              commands: ['settings put global private_dns_mode ' + mode]
+            });
+          } else if (mode === 'hostname') {
+            var host = String(s.dns.host || '').trim();
+            if (!validDnsHost(host)) throw new Error('Hostname DNS inválido en este perfil. Edítalo antes de aplicar.');
+            items.push({
+              setting: 'DNS privado (hostname)',
+              commands: [
+                'settings put global private_dns_mode hostname',
+                'settings put global private_dns_specifier ' + host
+              ]
+            });
+          } else {
+            throw new Error('Modo DNS privado inválido en este perfil.');
+          }
+        }
+        if (s.resolution.enabled) {
+          if (s.resolution.mode === 'reset') {
+            items.push({
+              setting: 'Resolución (Experimental): restaurar',
+              commands: ['wm size reset']
+            });
+          } else {
+            var rw = String(s.resolution.width || '').trim();
+            var rh = String(s.resolution.height || '').trim();
+            if (!/^\d+$/.test(rw) || !/^\d+$/.test(rh)) throw new Error('Resolución inválida en este perfil.');
+            var rwn = parseInt(rw, 10);
+            var rhn = parseInt(rh, 10);
+            if (rwn < 100 || rhn < 100 || rwn > 10000 || rhn > 10000) throw new Error('Resolución fuera de rango (100-10000).');
+            items.push({
+              setting: 'Resolución (Experimental): ' + rwn + '×' + rhn,
+              commands: ['wm size ' + rwn + 'x' + rhn]
+            });
+          }
+        }
+        if (s.density.enabled) {
+          if (s.density.mode === 'reset') {
+            items.push({
+              setting: 'DPI (Experimental): restaurar',
+              commands: ['wm density reset']
+            });
+          } else {
+            var dpiS = String(s.density.dpi || '').trim();
+            if (!/^\d+$/.test(dpiS)) throw new Error('DPI inválido en este perfil.');
+            var dpi = parseInt(dpiS, 10);
+            if (dpi < 80 || dpi > 2000) throw new Error('DPI fuera de rango (80-2000).');
+            items.push({
+              setting: 'DPI (Experimental): ' + dpi,
+              commands: ['wm density ' + dpi]
+            });
+          }
+        }
+        if (s.trimCache.enabled) {
+          refreshRam = true;
+          items.push({
+            setting: 'Limpiar caché al aplicar',
+            commands: ['pm trim-caches 999G']
+          });
+        }
+
+        if (!items.length) throw new Error('El perfil no incluye ningún ajuste.');
+        return {
+          profile: profile,
+          settings: s,
+          items: items,
+          refreshRam: refreshRam,
+          settingCount: items.length
+        };
+      }
+
+      function openProfileApplyPreview(profile) {
+        if (profilesBusy) return;
+        var plan;
+        try {
+          plan = buildProfilePlan(profile);
+        } catch (err) {
+          var errMsg = normalizeError(err);
+          setPanelStatus('profiles-status', errMsg, 'error');
+          toast(errMsg, 'err');
+          return;
+        }
+        pendingProfileApply = plan;
+        var cmdCount = 0;
+        var i;
+        var j;
+        for (i = 0; i < plan.items.length; i++) cmdCount += plan.items[i].commands.length;
+        $('profile-apply-desc').textContent = 'Perfil «' + plan.profile.name + '» · ' + plan.items.length +
+          (plan.items.length === 1 ? ' ajuste' : ' ajustes') + ' · ' + cmdCount +
+          (cmdCount === 1 ? ' comando' : ' comandos') + '. Revisa los cambios antes de continuar:';
+        var html = '';
+        for (i = 0; i < plan.items.length; i++) {
+          var item = plan.items[i];
+          html += '<div class="profile-apply-item"><div class="profile-apply-setting">' + esc(item.setting) + '</div>';
+          for (j = 0; j < item.commands.length; j++) {
+            html += '<div class="profile-apply-cmd">$ ' + esc(item.commands[j]) + '</div>';
+          }
+          html += '</div>';
+        }
+        $('profile-apply-list').innerHTML = html;
+        $('profile-apply-overlay').classList.remove('hidden');
+      }
+
+      function applyProfilePlan(plan) {
+        if (profilesBusy || !plan) return;
+        var flat = [];
+        var i;
+        var j;
+        for (i = 0; i < plan.items.length; i++) {
+          for (j = 0; j < plan.items[i].commands.length; j++) {
+            flat.push({ setting: plan.items[i].setting, command: plan.items[i].commands[j] });
+          }
+        }
+        if (!flat.length) return;
+        setProfilesBusyUi(true);
+        var okCount = 0;
+        var errCount = 0;
+        function progress(msg) {
+          $('profiles-progress').textContent = msg;
+          setPanelStatus('profiles-status', msg, 'loading');
+        }
+        progress('Aplicando perfil «' + plan.profile.name + '»…');
+        runSequentialItems(flat, function (item, index) {
+          progress('Aplicando (' + (index + 1) + '/' + flat.length + ') · ' + item.setting + ': ' + item.command);
+          return runLogged(item.command).then(function (res) {
+            if (res.ok) okCount++;
+            else errCount++;
+          });
+        }).then(function () {
+          var summary = 'Perfil «' + plan.profile.name + '» aplicado: ' + plan.items.length +
+            (plan.items.length === 1 ? ' ajuste' : ' ajustes') + ' · ' + okCount + '/' + flat.length +
+            ' comandos OK · ' + errCount + (errCount === 1 ? ' error' : ' errores') + '.';
+          $('profiles-progress').textContent = summary;
+          setPanelStatus('profiles-status', summary, errCount ? 'error' : 'success');
+          toast(errCount ? 'Perfil aplicado con incidencias' : 'Perfil aplicado', errCount ? 'err' : 'ok');
+          if (plan.refreshRam) {
+            refreshMemory();
+            scheduleMemoryRefresh(400);
+          }
+        }).catch(function (err) {
+          var msg = 'Error al aplicar el perfil: ' + normalizeError(err);
+          $('profiles-progress').textContent = msg;
+          setPanelStatus('profiles-status', msg, 'error');
+          toast(msg, 'err');
+        }).finally(function () {
+          setProfilesBusyUi(false);
+          syncProfileFormState();
+        });
+      }
+
+      function deleteProfile(index) {
+        if (profilesBusy) return;
+        var profile = profiles[index];
+        if (!profile) return;
+        var prev = profiles;
+        profiles = profiles.filter(function (_, i) { return i !== index; });
+        if (!persistProfiles()) {
+          profiles = prev;
+          var msg = 'No se pudo eliminar el perfil de localStorage.';
+          setPanelStatus('profiles-status', msg, 'error');
+          toast(msg, 'err');
+          return;
+        }
+        if (editingProfileId === profile.id) closeProfileForm();
+        renderProfiles();
+        setPanelStatus('profiles-status', 'Perfil «' + profile.name + '» eliminado.', 'info');
+        toast('Perfil eliminado', 'ok');
+      }
+
+      function exportProfilesJson() {
+        if (profilesBusy) return;
+        var json = JSON.stringify(profiles, null, 2);
+        var ta = $('profiles-json');
+        $('profiles-transfer').classList.remove('hidden');
+        $('profiles-transfer-label').textContent = 'Exportar perfiles: copia este JSON para conservarlos o compartirlos.';
+        ta.value = json;
+        ta.readOnly = true;
+        $('profiles-json-copy').classList.remove('hidden');
+        $('profiles-json-import').classList.add('hidden');
+        ta.focus();
+        ta.select();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(json).then(function () {
+            setPanelStatus('profiles-status', 'JSON de ' + profiles.length + ' perfil(es) copiado al portapapeles.', 'success');
+            toast('JSON copiado', 'ok');
+          }).catch(function () {
+            setPanelStatus('profiles-status', 'JSON listo en el cuadro. Toca «Copiar JSON» para copiarlo.', 'info');
+          });
+        } else {
+          setPanelStatus('profiles-status', 'JSON listo en el cuadro. Toca «Copiar JSON» para copiarlo.', 'info');
+        }
+      }
+
+      function copyProfilesJson() {
+        if (profilesBusy) return;
+        var ta = $('profiles-json');
+        if (!ta) return;
+        ta.focus();
+        ta.select();
+        var text = ta.value;
+        function done() {
+          setPanelStatus('profiles-status', 'JSON copiado al portapapeles.', 'success');
+          toast('JSON copiado', 'ok');
+        }
+        function manual() {
+          try {
+            if (document.execCommand && document.execCommand('copy')) {
+              done();
+              return;
+            }
+          } catch (err) {}
+          setPanelStatus('profiles-status', 'No se pudo copiar automáticamente. Mantén pulsado el texto para copiarlo.', 'error');
+          toast('Copia manualmente el JSON', 'err');
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(done).catch(manual);
+        } else {
+          manual();
+        }
+      }
+
+      function showImportProfiles() {
+        if (profilesBusy) return;
+        var ta = $('profiles-json');
+        $('profiles-transfer').classList.remove('hidden');
+        $('profiles-transfer-label').textContent = 'Importar perfiles: pega aquí el JSON exportado de perfiles.';
+        ta.value = '';
+        ta.readOnly = false;
+        $('profiles-json-copy').classList.add('hidden');
+        $('profiles-json-import').classList.remove('hidden');
+        ta.focus();
+      }
+
+      function importProfilesJson() {
+        if (profilesBusy) return;
+        var raw = String($('profiles-json').value || '').trim();
+        if (!raw) {
+          setPanelStatus('profiles-status', 'Pega primero el JSON de perfiles.', 'error');
+          toast('Pega el JSON de perfiles', 'err');
+          return;
+        }
+        var parsed;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (err) {
+          setPanelStatus('profiles-status', 'JSON inválido: ' + normalizeError(err), 'error');
+          toast('JSON inválido', 'err');
+          return;
+        }
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.profiles)) parsed = parsed.profiles;
+        if (parsed && !Array.isArray(parsed)) parsed = [parsed];
+        if (!Array.isArray(parsed)) {
+          setPanelStatus('profiles-status', 'El JSON debe ser una lista de perfiles.', 'error');
+          toast('El JSON debe ser una lista de perfiles', 'err');
+          return;
+        }
+        var used = {};
+        var usedIndex;
+        for (usedIndex = 0; usedIndex < profiles.length; usedIndex++) used[profiles[usedIndex].id] = true;
+        var imported = [];
+        for (var i = 0; i < parsed.length; i++) {
+          var profile = sanitizeProfile(parsed[i], used);
+          if (!profile) continue;
+          used[profile.id] = true;
+          imported.push(profile);
+        }
+        if (!imported.length) {
+          setPanelStatus('profiles-status', 'No se encontraron perfiles válidos en el JSON.', 'error');
+          toast('No hay perfiles válidos', 'err');
+          return;
+        }
+        var prev = profiles;
+        profiles = profiles.concat(imported);
+        if (!persistProfiles()) {
+          profiles = prev;
+          setPanelStatus('profiles-status', 'No se pudieron guardar los perfiles importados en localStorage.', 'error');
+          toast('No se pudo importar', 'err');
+          return;
+        }
+        renderProfiles();
+        $('profiles-transfer').classList.add('hidden');
+        $('profiles-json').value = '';
+        var msg = imported.length + ' perfil(es) importado(s) correctamente.';
+        setPanelStatus('profiles-status', msg, 'success');
+        toast('Perfiles importados', 'ok');
+      }
+
       /* ---------- Current status & diagnostics ---------- */
 
       function openStatus() {
@@ -4870,6 +6287,7 @@
         closeExtras();
         closeDevice();
         closePresets();
+        closeProfiles();
         setPanelStatus('status-status', '', 'info');
         $('status-overlay').classList.remove('hidden');
         $('status-sheet').classList.remove('hidden');
@@ -5507,6 +6925,52 @@
         if (ev.target === $('preset-preview-overlay')) closePresetPreview();
       });
 
+      $('btn-profiles').addEventListener('click', openProfiles);
+      $('profiles-close').addEventListener('click', closeProfiles);
+      $('profiles-overlay').addEventListener('click', closeProfiles);
+      $('btn-new-profile').addEventListener('click', openNewProfileForm);
+      $('btn-cancel-profile').addEventListener('click', closeProfileForm);
+      $('btn-save-profile').addEventListener('click', saveProfileFromForm);
+      $('profile-form-section').addEventListener('change', function () {
+        syncProfileFormState();
+      });
+      $('profile-form-section').addEventListener('click', function (ev) {
+        if (profilesBusy) return;
+        var btn = ev.target.closest ? ev.target.closest('button[data-profile-dns-host]') : null;
+        if (!btn || btn.disabled) return;
+        $('profile-dns-value').value = 'hostname';
+        $('profile-dns-host').value = btn.getAttribute('data-profile-dns-host');
+        syncProfileFormState();
+      });
+      $('profiles-list').addEventListener('click', function (ev) {
+        if (profilesBusy) return;
+        var btn = ev.target.closest ? ev.target.closest('button[data-profile-action]') : null;
+        if (!btn || btn.disabled) return;
+        var index = parseInt(btn.getAttribute('data-profile-index'), 10);
+        if (!(index >= 0 && index < profiles.length)) return;
+        var action = btn.getAttribute('data-profile-action');
+        if (action === 'apply') openProfileApplyPreview(profiles[index]);
+        else if (action === 'edit') openEditProfile(profiles[index]);
+        else if (action === 'delete') deleteProfile(index);
+      });
+      $('profiles-export').addEventListener('click', exportProfilesJson);
+      $('profiles-import').addEventListener('click', showImportProfiles);
+      $('profiles-json-copy').addEventListener('click', copyProfilesJson);
+      $('profiles-json-import').addEventListener('click', importProfilesJson);
+      $('profiles-json-close').addEventListener('click', function () {
+        $('profiles-transfer').classList.add('hidden');
+        $('profiles-json').value = '';
+      });
+      $('profile-apply-cancel').addEventListener('click', closeProfileApplyPreview);
+      $('profile-apply-ok').addEventListener('click', function () {
+        var plan = pendingProfileApply;
+        closeProfileApplyPreview();
+        if (plan) applyProfilePlan(plan);
+      });
+      $('profile-apply-overlay').addEventListener('click', function (ev) {
+        if (ev.target === $('profile-apply-overlay')) closeProfileApplyPreview();
+      });
+
       $('extras-body').addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('button[data-extra]') : null;
         if (!btn || btn.disabled) return;
@@ -5654,9 +7118,11 @@
 
       document.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape') {
-          if (!$('preset-preview-overlay').classList.contains('hidden')) closePresetPreview();
+          if (!$('profile-apply-overlay').classList.contains('hidden')) closeProfileApplyPreview();
+          else if (!$('preset-preview-overlay').classList.contains('hidden')) closePresetPreview();
           else if (!$('restore-confirm-overlay').classList.contains('hidden')) closeRestoreConfirm();
           else if (!$('confirm-overlay').classList.contains('hidden')) closeConfirm(false);
+          else if (!$('profiles-sheet').classList.contains('hidden')) closeProfiles();
           else if (!$('presets-sheet').classList.contains('hidden')) closePresets();
           else if (!$('log-sheet').classList.contains('hidden')) closeLog();
           else if (!$('status-sheet').classList.contains('hidden')) closeStatus();
@@ -5669,6 +7135,9 @@
 
       presets = loadPresets();
       renderPresets();
+      profiles = loadProfiles();
+      renderProfiles();
+      syncProfileFormState();
       loadRecents();
       renderRecents();
       renderLogs();
